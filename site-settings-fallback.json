@@ -75,20 +75,20 @@
     "activity_1_banner": {
       "id": "activity_1_banner",
       "name": "Activity 1 Banner Video",
-      "title": "Activity 1 Video Briefing",
+      "title": "Activity 1",
       "desc": "Watch this video briefing before starting Activity 1.",
       "sourceType": "mp4",
-      "url": "",
+      "url": "videos/phishing-awareness.mp4",
       "poster": "",
       "pageUrl": "mfa-week.html",
       "pageName": "Activity 1: Shared hero video",
-      "enabled": false,
-      "updatedAt": "2026-11-27T20:04:23.602Z"
+      "enabled": true,
+      "updatedAt": "2026-12-01T18:40:30.381Z"
     },
     "activity_2_banner": {
       "id": "activity_2_banner",
       "name": "Activity 2 Banner Video",
-      "title": "MD",
+      "title": "MD  see",
       "desc": "Watch this video briefing before starting Activity 2.",
       "sourceType": "mp4",
       "url": "videos/phishing-awareness.mp4",
@@ -96,20 +96,20 @@
       "pageUrl": "social-engineering-week.html",
       "pageName": "Activity 2: Shared hero video",
       "enabled": true,
-      "updatedAt": "2026-12-01T17:51:17.011Z"
+      "updatedAt": "2026-12-01T18:13:46.879Z"
     },
     "activity_3_banner": {
       "id": "activity_3_banner",
       "name": "Activity 3 Banner Video",
-      "title": "Activity 3 Video Briefing",
+      "title": "Activity 3 Video Briefing  e",
       "desc": "Watch this video briefing before starting Activity 3.",
       "sourceType": "mp4",
-      "url": "",
+      "url": "videos/phishing-awareness.mp4",
       "poster": "",
       "pageUrl": "privacy-week.html",
       "pageName": "Activity 3: Shared hero video",
-      "enabled": false,
-      "updatedAt": "2026-11-27T20:04:23.606Z"
+      "enabled": true,
+      "updatedAt": "2026-12-01T18:15:19.175Z"
     },
     "activity_4_banner": {
       "id": "activity_4_banner",
@@ -117,12 +117,12 @@
       "title": "Activity 4 Video Briefing",
       "desc": "Watch this video briefing before starting Activity 4.",
       "sourceType": "mp4",
-      "url": "",
+      "url": "videos/Password_policy.mp4",
       "poster": "",
       "pageUrl": "social-engineering-week.html",
       "pageName": "Activity 4: Shared hero video",
-      "enabled": false,
-      "updatedAt": "2026-11-27T20:04:23.606Z"
+      "enabled": true,
+      "updatedAt": "2026-12-01T18:16:33.501Z"
     }
   },
   "moduleMcqs": {
