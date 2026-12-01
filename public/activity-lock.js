@@ -5,19 +5,19 @@
     const ACTIVITY_CONFIG = {
         'mfa-week': {
             id: 'activity_1',
-            name: 'Activity 1: Password'
-        },
-        'phishing-week': {
-            id: 'activity_2',
-            name: 'Activity 2: Email Security'
-        },
-        'privacy-week': {
-            id: 'activity_3',
-            name: 'Activity 3: Data Protection'
+            name: 'Activity 1: MFA Week'
         },
         'social-engineering-week': {
+            id: 'activity_2',
+            name: 'Activity 2: QR Code'
+        },
+        'phishing-week': {
+            id: 'activity_3',
+            name: 'Activity 3: Email'
+        },
+        'privacy-week': {
             id: 'activity_4',
-            name: 'Activity 4: QR Code'
+            name: 'Activity 4: Data Privacy'
         },
         'index': {
             id: 'index',
@@ -198,9 +198,9 @@
     function updateNavLocks(activityLocks) {
         const pageLookup = {
             activity_1: 'mfa-week.html',
-            activity_2: 'phishing-week.html',
-            activity_3: 'privacy-week.html',
-            activity_4: 'social-engineering-week.html'
+            activity_2: 'social-engineering-week.html',
+            activity_3: 'phishing-week.html',
+            activity_4: 'privacy-week.html'
         };
 
         Object.entries(activityLocks).forEach(([actId, isLocked]) => {
