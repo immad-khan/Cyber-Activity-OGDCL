@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activity 2: Email Security - OGDCL</title>
+    <title>Activity 3: Email - OGDCL</title>
 
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-61N7MJQNCD"></script>
@@ -694,9 +694,9 @@
                         <img src="home-icon.png" alt="Home" class="nav-home-icon">
                     </a>
                     <a href="mfa-week.html" class="week-button">Activity 1</a>
-                    <a href="phishing-week.html" class="week-button active">Activity 2</a>
-                    <a href="privacy-week.html" class="week-button">Activity 3</a>
-                    <a href="social-engineering-week.html" class="week-button">Activity 4</a>
+                    <a href="social-engineering-week.html" class="week-button">Activity 2</a>
+                    <a href="phishing-week.html" class="week-button active">Activity 3</a>
+                    <a href="privacy-week.html" class="week-button">Activity 4</a>
                 </div>
 
                 <div class="score-display">
@@ -722,7 +722,7 @@
     </section>
 
     <section class="hero">
-        <h1>Activity 2: Email Security</h1>
+        <h1>Activity 3: Email</h1>
         <p>When You Lead, You're on the Front Line.</p>
         <h2 class="video-heading">Email Security & Phishing Defense</h2>
     </section>
@@ -965,7 +965,7 @@
             if (typeof gtag !== 'undefined') {
                 gtag('event', 'quiz_start', {
                     'event_category': 'engagement',
-                    'event_label': 'Activity 2 Email Security Quiz Started',
+                    'event_label': 'Activity 3 Email Quiz Started',
                     'user_name': userName
                 });
             }
@@ -988,9 +988,9 @@
                     quizMarks: correctAnswers * 20,
                     correctAnswers,
                     totalQuestions,
-                    activity: 'Activity 2: Email Security',
+                    activity: 'Activity 3: Email',
                     deviceId: (typeof window.getDeviceId === 'function' ? window.getDeviceId() : (localStorage.getItem('ogdcl_device_id') || '')),
-                    certificateClaimed: (typeof window.checkCertificateClaimedLocal === 'function' ? window.checkCertificateClaimedLocal('Activity 2: Email Security') : false)
+                    certificateClaimed: (typeof window.checkCertificateClaimedLocal === 'function' ? window.checkCertificateClaimedLocal('Activity 3: Email') : false)
                 };
 
                 const response = await fetch(API_ENDPOINT, {
@@ -1010,7 +1010,7 @@
                     if (typeof gtag !== 'undefined') {
                         gtag('event', 'data_saved', {
                             'event_category': 'completion',
-                            'event_label': 'Activity 2 Email Security Completed',
+                            'event_label': 'Activity 3 Email Completed',
                             'value': userScore
                         });
                     }
@@ -1048,7 +1048,7 @@
                         if (typeof gtag !== 'undefined') {
                             gtag('event', 'video_complete', {
                                 'event_category': 'engagement',
-                                'event_label': 'Activity 2 Email Security Video Completed'
+                                'event_label': 'Activity 3 Email Video Completed'
                             });
                         }
                     }
@@ -1364,7 +1364,7 @@
             const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
             const displayName = currentUserName || localStorage.getItem('ogdcl_user_name') || 'Valued Participant';
             const userEmail = (currentUserEmail || localStorage.getItem('ogdcl_user_email') || '').trim().toLowerCase();
-            const activityName = 'Activity 2: Email Security';
+            const activityName = 'Activity 3: Email';
 
             await saveToDatabase();
 
@@ -1471,7 +1471,7 @@
             if (typeof gtag !== 'undefined') {
                 gtag('event', 'quiz_complete', {
                     'event_category': 'completion',
-                    'event_label': 'Activity 2 Email Security Quiz Completed',
+                    'event_label': 'Activity 3 Email Quiz Completed',
                     'value': userScore
                 });
             }
@@ -1480,7 +1480,7 @@
         // Generate Certificate
         async function generateCertificate() {
             const userName = (currentUserName || localStorage.getItem('ogdcl_user_name') || 'Valued Participant').trim();
-            const activityName = 'Activity 2: Email Security';
+            const activityName = 'Activity 3: Email';
 
             if (!userName) {
                 showNotification('Error: No user name found. Please enter your name.', 'error');
@@ -1530,7 +1530,7 @@
                 if (typeof gtag !== 'undefined') {
                     gtag('event', 'certificate_generated', {
                         'event_category': 'completion',
-                        'event_label': 'Activity 2 Email Security Certificate',
+                        'event_label': 'Activity 3 Email Certificate',
                         'value': userScore
                     });
                 }
@@ -1595,7 +1595,7 @@
                 if (typeof gtag !== 'undefined') {
                     gtag('event', 'quiz_reset', {
                         'event_category': 'engagement',
-                        'event_label': 'Activity 2 Email Security Quiz Reset'
+                        'event_label': 'Activity 3 Email Quiz Reset'
                     });
                 }
             }
