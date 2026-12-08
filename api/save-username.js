@@ -3,6 +3,7 @@
 
 import { pool } from './db.js';
 import { randomUUID } from 'node:crypto';
+import { activitySqlExpression } from './activity.js';
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Credentials', true);
@@ -25,14 +26,7 @@ export default async function handler(req, res) {
     const clientLocalClaimed = req.query?.localClaimed === 'true';
 
     try {
-      const actFilterClause = `
-        ($2 = '' OR activity = $2 
-          OR (($2 ILIKE '%activity 4%' OR $2 ILIKE '%qr%' OR $2 ILIKE '%social%') AND (activity ILIKE '%activity 4%' OR activity ILIKE '%qr%' OR activity ILIKE '%social%'))
-          OR (($2 ILIKE '%activity 1%' OR $2 ILIKE '%password%') AND (activity ILIKE '%activity 1%' OR activity ILIKE '%password%'))
-          OR (($2 ILIKE '%activity 2%' OR $2 ILIKE '%email%' OR $2 ILIKE '%phishing%') AND (activity ILIKE '%activity 2%' OR activity ILIKE '%email%' OR activity ILIKE '%phishing%'))
-          OR (($2 ILIKE '%activity 3%' OR $2 ILIKE '%privacy%' OR $2 ILIKE '%data%') AND (activity ILIKE '%activity 3%' OR activity ILIKE '%privacy%' OR activity ILIKE '%data%'))
-        )
-      `;
+      const actFilterClause = `($2 = '' OR ${activitySqlExpression('$2')} = ${activitySqlExpression('activity')})`;
 
       let checkRes = { rows: [] };
       // 1. Check by deviceId first if provided
@@ -118,13 +112,7 @@ export default async function handler(req, res) {
       OR ($2 <> '' AND LOWER(email) = LOWER($2))
       OR ($3 <> '' AND LOWER("userName") = LOWER($3))
     )`;
-    const activityClause = `(
-      activity = $4
-      OR (($4 ILIKE '%activity 4%' OR $4 ILIKE '%qr%' OR $4 ILIKE '%social%') AND (activity ILIKE '%activity 4%' OR activity ILIKE '%qr%' OR activity ILIKE '%social%'))
-      OR (($4 ILIKE '%activity 1%' OR $4 ILIKE '%password%') AND (activity ILIKE '%activity 1%' OR activity ILIKE '%password%'))
-      OR (($4 ILIKE '%activity 2%' OR $4 ILIKE '%email%' OR $4 ILIKE '%phishing%') AND (activity ILIKE '%activity 2%' OR activity ILIKE '%email%' OR activity ILIKE '%phishing%'))
-      OR (($4 ILIKE '%activity 3%' OR $4 ILIKE '%privacy%' OR $4 ILIKE '%data%') AND (activity ILIKE '%activity 3%' OR activity ILIKE '%privacy%' OR activity ILIKE '%data%'))
-    )`;
+    const activityClause = `(${activitySqlExpression('$4')} = ${activitySqlExpression('activity')})`;
 
     try {
       const values = [cDevice, cEmail, cName, cAct];
@@ -200,14 +188,7 @@ export default async function handler(req, res) {
       : (finalVideoMarks + finalQuizMarks);
 
     // ── Check for existing record for this email, deviceId, or username + activity ──
-    const actFilterClause = `
-      ($2 = '' OR activity = $2 
-        OR (($2 ILIKE '%activity 4%' OR $2 ILIKE '%qr%' OR $2 ILIKE '%social%') AND (activity ILIKE '%activity 4%' OR activity ILIKE '%qr%' OR activity ILIKE '%social%'))
-        OR (($2 ILIKE '%activity 1%' OR $2 ILIKE '%password%') AND (activity ILIKE '%activity 1%' OR activity ILIKE '%password%'))
-        OR (($2 ILIKE '%activity 2%' OR $2 ILIKE '%email%' OR $2 ILIKE '%phishing%') AND (activity ILIKE '%activity 2%' OR activity ILIKE '%email%' OR activity ILIKE '%phishing%'))
-        OR (($2 ILIKE '%activity 3%' OR $2 ILIKE '%privacy%' OR $2 ILIKE '%data%') AND (activity ILIKE '%activity 3%' OR activity ILIKE '%privacy%' OR activity ILIKE '%data%'))
-      )
-    `;
+    const actFilterClause = `($2 = '' OR ${activitySqlExpression('$2')} = ${activitySqlExpression('activity')})`;
 
     let existingCheck = { rows: [] };
     if (sanitizedDeviceId) {

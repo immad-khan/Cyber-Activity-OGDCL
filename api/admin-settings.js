@@ -15,9 +15,9 @@ const TMP_FALLBACK_FILE = path.join(os.tmpdir(), 'site-settings-fallback.json');
 
 const DEFAULT_ACTIVITY_LOCKS = {
   activity_1: false, // Activity 1: Password
-  activity_2: false, // Activity 2: Email Security
-  activity_3: false, // Activity 3: Data Protection
-  activity_4: false  // Activity 4: QR Code
+  activity_2: false, // Activity 2: QR Code
+  activity_3: false, // Activity 3: Email Security
+  activity_4: false  // Activity 4: Data Privacy
 };
 
 const DEFAULT_MODULE_VIDEOS = {
@@ -47,35 +47,35 @@ const DEFAULT_MODULE_VIDEOS = {
   activity_2: {
     id: 'activity_2',
     name: 'Activity 2',
-    title: 'Activity 2: Email Security',
+    title: 'Activity 2: QR Code Security',
+    desc: 'Recognize malicious QR codes, quishing, and social engineering attempts.',
+    sourceType: 'youtube',
+    url: 'https://www.youtube.com/embed/uvKTMgWRPw4?enablejsapi=1&rel=0',
+    poster: '',
+    pageUrl: 'social-engineering-week.html',
+    pageName: 'Activity 2: QR Code'
+  },
+  activity_3: {
+    id: 'activity_3',
+    name: 'Activity 3',
+    title: 'Activity 3: Email Security',
     desc: 'Recognize phishing, spear-phishing, business email compromise, and verify senders.',
     sourceType: 'mp4',
     url: 'videos/phishing-awareness.mp4',
     poster: 'videos/phishing-awareness_poster.jpg',
     pageUrl: 'phishing-week.html',
-    pageName: 'Activity 2: Email Security'
-  },
-  activity_3: {
-    id: 'activity_3',
-    name: 'Activity 3',
-    title: 'Activity 3: Data Protection',
-    desc: 'Safeguard sensitive corporate information, clean desk policies, and data privacy.',
-    sourceType: 'youtube',
-    url: 'https://www.youtube.com/embed/uvKTMgWRPw4?enablejsapi=1&rel=0',
-    poster: '',
-    pageUrl: 'privacy-week.html',
-    pageName: 'Activity 3: Data Protection'
+    pageName: 'Activity 3: Email'
   },
   activity_4: {
     id: 'activity_4',
     name: 'Activity 4',
-    title: 'Activity 4: QR Code',
-    desc: 'Pretexting, quishing, human manipulation defenses, and QR code security.',
+    title: 'Activity 4: Data Privacy',
+    desc: 'Safeguard sensitive corporate information, personal data, and company assets.',
     sourceType: 'youtube',
-    url: '',
+    url: 'https://www.youtube.com/embed/aAfB0CQOdWQ?enablejsapi=1&rel=0',
     poster: '',
-    pageUrl: 'social-engineering-week.html',
-    pageName: 'Activity 4: QR Code'
+    pageUrl: 'privacy-week.html',
+    pageName: 'Activity 4: Data Privacy'
   },
   activity_1_banner: {
     id: 'activity_1_banner', name: 'Activity 1 Banner Video', title: 'Activity 1 Video Briefing',
@@ -85,17 +85,17 @@ const DEFAULT_MODULE_VIDEOS = {
   activity_2_banner: {
     id: 'activity_2_banner', name: 'Activity 2 Banner Video', title: 'Activity 2 Video Briefing',
     desc: 'Watch this video briefing before starting Activity 2.', sourceType: 'mp4', url: '', poster: '',
-    pageUrl: 'phishing-week.html', pageName: 'Activity 2: Hero video banner', enabled: false
+    pageUrl: 'social-engineering-week.html', pageName: 'Activity 2: Hero video banner', enabled: false
   },
   activity_3_banner: {
     id: 'activity_3_banner', name: 'Activity 3 Banner Video', title: 'Activity 3 Video Briefing',
     desc: 'Watch this video briefing before starting Activity 3.', sourceType: 'mp4', url: '', poster: '',
-    pageUrl: 'privacy-week.html', pageName: 'Activity 3: Hero video banner', enabled: false
+    pageUrl: 'phishing-week.html', pageName: 'Activity 3: Hero video banner', enabled: false
   },
   activity_4_banner: {
     id: 'activity_4_banner', name: 'Activity 4 Banner Video', title: 'Activity 4 Video Briefing',
     desc: 'Watch this video briefing before starting Activity 4.', sourceType: 'mp4', url: '', poster: '',
-    pageUrl: 'social-engineering-week.html', pageName: 'Activity 4: Hero video banner', enabled: false
+    pageUrl: 'privacy-week.html', pageName: 'Activity 4: Hero video banner', enabled: false
   }
 };
 
@@ -159,6 +159,64 @@ const DEFAULT_MODULE_MCQS = {
   ],
   activity_2: [
     {
+      question: "What is the biggest cybersecurity risk of scanning an unknown QR code displayed in a public place or received via email?",
+      options: [
+        "It consumes mobile battery",
+        "It can redirect users to a malicious website that steals credentials",
+        "It improves internet speed",
+        "It updates the phone operating system"
+      ],
+      correct: 1,
+      explanation: "Malicious QR codes (quishing) can stealthily redirect users to phishing websites designed to harvest credentials or install malware."
+    },
+    {
+      question: "After scanning a QR code from an email, you are redirected to a webpage requesting your corporate email address, password, and MFA verification code.",
+      options: [
+        "Stop immediately and report the incident through the approved reporting process.",
+        "Proceed if the webpage displays the organization's logo.",
+        "Enter your credentials because MFA provides additional protection.",
+        "Enter only your username to verify the legitimacy of the website."
+      ],
+      correct: 0,
+      explanation: "Never enter corporate credentials or MFA codes on pages reached via QR codes. Stop immediately and report the incident to IT Security."
+    },
+    {
+      question: "During an international oil and gas conference, a QR code displayed at a vendor booth offers access to exclusive technical reports and industry insights.",
+      options: [
+        "Scan the QR code because it is displayed at a professional event.",
+        "Scan the QR code using a personal device rather than a corporate device.",
+        "Verify the vendor and destination website before accessing or providing information.",
+        "Access the content if the vendor is a recognized industry partner."
+      ],
+      correct: 2,
+      explanation: "Always verify the vendor's authenticity and inspect the destination URL before scanning QR codes or submitting sensitive details at public events."
+    },
+    {
+      question: "An employee at Gas Field/Plant receives a QR code claiming to provide updated HSE procedures. What should they do first?",
+      options: [
+        "Scan the QR code immediately",
+        "Share it with colleagues",
+        "Download all linked files",
+        "Verify its authenticity with the HSE or IT department"
+      ],
+      correct: 3,
+      explanation: "Always verify unexpected or unsolicited QR codes claiming to contain operational or safety policies directly with the relevant department."
+    },
+    {
+      question: "Why are QR code attacks particularly concerning in the oil and gas sector?",
+      options: [
+        "They can be used to gain unauthorized access to corporate systems, operational information or employee accounts",
+        "QR codes reduce network performance",
+        "QR codes automatically damage industrial equipment",
+        "QR codes prevent software updates"
+      ],
+      correct: 0,
+      explanation: "In critical energy infrastructure, QR code attacks can compromise credentials to gain unauthorized entry into corporate environments and sensitive operational systems."
+    }
+  ],
+
+  activity_3: [
+    {
       question: "You receive an email from a known contractor claiming that their bank account details have changed and requesting immediate payment to a new account. What should you do?",
       options: [
         "Update the account details and process the payment immediately",
@@ -214,8 +272,7 @@ const DEFAULT_MODULE_MCQS = {
       explanation: "Generative AI allows attackers to craft persuasive, grammatically flawless, and highly contextual spear-phishing messages at scale."
     }
   ],
-
-  activity_3: [
+  activity_4: [
     {
       question: "You are preparing a presentation for senior management and plan to include Employee’s Technical & Financial Information, CNIC numbers and contact details because they make the report more informative and productive.",
       options: [
@@ -270,63 +327,6 @@ const DEFAULT_MODULE_MCQS = {
       ],
       correct: 1,
       explanation: "Security controls must never be bypassed informally. Any modification or exemption must follow the organization's approved exception and risk management process."
-    }
-  ],
-  activity_4: [
-    {
-      question: "What is the biggest cybersecurity risk of scanning an unknown QR code displayed in a public place or received via email?",
-      options: [
-        "It consumes mobile battery",
-        "It can redirect users to a malicious website that steals credentials",
-        "It improves internet speed",
-        "It updates the phone operating system"
-      ],
-      correct: 1,
-      explanation: "Malicious QR codes (quishing) can stealthily redirect users to phishing websites designed to harvest credentials or install malware."
-    },
-    {
-      question: "After scanning a QR code from an email, you are redirected to a webpage requesting your corporate email address, password, and MFA verification code.",
-      options: [
-        "Stop immediately and report the incident through the approved reporting process.",
-        "Proceed if the webpage displays the organization's logo.",
-        "Enter your credentials because MFA provides additional protection.",
-        "Enter only your username to verify the legitimacy of the website."
-      ],
-      correct: 0,
-      explanation: "Never enter corporate credentials or MFA codes on pages reached via QR codes. Stop immediately and report the incident to IT Security."
-    },
-    {
-      question: "During an international oil and gas conference, a QR code displayed at a vendor booth offers access to exclusive technical reports and industry insights.",
-      options: [
-        "Scan the QR code because it is displayed at a professional event.",
-        "Scan the QR code using a personal device rather than a corporate device.",
-        "Verify the vendor and destination website before accessing or providing information.",
-        "Access the content if the vendor is a recognized industry partner."
-      ],
-      correct: 2,
-      explanation: "Always verify the vendor's authenticity and inspect the destination URL before scanning QR codes or submitting sensitive details at public events."
-    },
-    {
-      question: "An employee at Gas Field/Plant receives a QR code claiming to provide updated HSE procedures. What should they do first?",
-      options: [
-        "Scan the QR code immediately",
-        "Share it with colleagues",
-        "Download all linked files",
-        "Verify its authenticity with the HSE or IT department"
-      ],
-      correct: 3,
-      explanation: "Always verify unexpected or unsolicited QR codes claiming to contain operational or safety policies directly with the relevant department."
-    },
-    {
-      question: "Why are QR code attacks particularly concerning in the oil and gas sector?",
-      options: [
-        "They can be used to gain unauthorized access to corporate systems, operational information or employee accounts",
-        "QR codes reduce network performance",
-        "QR codes automatically damage industrial equipment",
-        "QR codes prevent software updates"
-      ],
-      correct: 0,
-      explanation: "In critical energy infrastructure, QR code attacks can compromise credentials to gain unauthorized entry into corporate environments and sensitive operational systems."
     }
   ],
 };
