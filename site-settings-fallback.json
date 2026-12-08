@@ -36,41 +36,41 @@
     "activity_2": {
       "id": "activity_2",
       "name": "Activity 2",
-      "title": "The Executive Target & Phishing Defense",
-      "desc": "Executive spear-phishing, business email compromise, deepfakes, and verification protocols.",
-      "sourceType": "mp4",
-      "url": "videos/phishing-awareness.mp4",
-      "poster": "videos/phishing-awareness_poster.jpg",
-      "pageUrl": "phishing-week.html",
-      "pageName": "Activity 2: Email Security",
-      "enabled": true,
-      "updatedAt": "2026-11-28T00:00:00.000Z"
-    },
-    "activity_3": {
-      "id": "activity_3",
-      "name": "Activity 3",
-      "title": "Data Privacy & Corporate Asset Protection",
-      "desc": "Safeguard sensitive corporate information, master PII standards, and defend company data.",
-      "sourceType": "youtube",
-      "url": "https://www.youtube.com/embed/aAfB0CQOdWQ?enablejsapi=1&rel=0",
-      "poster": "",
-      "pageUrl": "privacy-week.html",
-      "pageName": "Activity 3: Data Protection",
-      "enabled": true,
-      "updatedAt": "2026-11-28T00:00:00.000Z"
-    },
-    "activity_4": {
-      "id": "activity_4",
-      "name": "Activity 4",
       "title": "Social Engineering Defense Training",
       "desc": "Recognize manipulation, verify identity, and defend against pretexting and human attacks.",
       "sourceType": "youtube",
       "url": "https://www.youtube.com/embed/uvKTMgWRPw4?enablejsapi=1&rel=0",
       "poster": "",
       "pageUrl": "social-engineering-week.html",
-      "pageName": "Activity 4: QR Code",
+      "pageName": "Activity 2: QR Code",
       "enabled": true,
-      "updatedAt": "2026-11-28T00:00:00.000Z"
+      "updatedAt": "2026-12-08T00:00:00.000Z"
+    },
+    "activity_3": {
+      "id": "activity_3",
+      "name": "Activity 3",
+      "title": "The Executive Target & Phishing Defense",
+      "desc": "Executive spear-phishing, business email compromise, deepfakes, and verification protocols.",
+      "sourceType": "mp4",
+      "url": "videos/phishing-awareness.mp4",
+      "poster": "videos/phishing-awareness_poster.jpg",
+      "pageUrl": "phishing-week.html",
+      "pageName": "Activity 3: Email",
+      "enabled": true,
+      "updatedAt": "2026-12-08T00:00:00.000Z"
+    },
+    "activity_4": {
+      "id": "activity_4",
+      "name": "Activity 4",
+      "title": "Data Privacy & Corporate Asset Protection",
+      "desc": "Safeguard sensitive corporate information, master PII standards, and defend company data.",
+      "sourceType": "youtube",
+      "url": "https://www.youtube.com/embed/aAfB0CQOdWQ?enablejsapi=1&rel=0",
+      "poster": "",
+      "pageUrl": "privacy-week.html",
+      "pageName": "Activity 4: Data Privacy",
+      "enabled": true,
+      "updatedAt": "2026-12-08T00:00:00.000Z"
     },
     "activity_1_banner": {
       "id": "activity_1_banner",
@@ -94,7 +94,7 @@
       "url": "videos/phishing-awareness.mp4",
       "poster": "",
       "pageUrl": "social-engineering-week.html",
-      "pageName": "Activity 2: Shared hero video",
+      "pageName": "Activity 2: Hero video banner",
       "enabled": true,
       "updatedAt": "2026-12-01T18:13:46.879Z"
     },
@@ -106,8 +106,8 @@
       "sourceType": "mp4",
       "url": "videos/phishing-awareness.mp4",
       "poster": "",
-      "pageUrl": "privacy-week.html",
-      "pageName": "Activity 3: Shared hero video",
+      "pageUrl": "phishing-week.html",
+      "pageName": "Activity 3: Hero video banner",
       "enabled": true,
       "updatedAt": "2026-12-01T18:15:19.175Z"
     },
@@ -119,8 +119,8 @@
       "sourceType": "mp4",
       "url": "videos/Password_policy.mp4",
       "poster": "",
-      "pageUrl": "social-engineering-week.html",
-      "pageName": "Activity 4: Shared hero video",
+      "pageUrl": "privacy-week.html",
+      "pageName": "Activity 4: Hero video banner",
       "enabled": true,
       "updatedAt": "2026-12-01T18:16:33.501Z"
     }
@@ -185,63 +185,6 @@
     ],
     "activity_2": [
       {
-        "question": "What makes a password strong according to best practices?",
-        "options": [
-          "Using your birthday and name",
-          "At least 12 characters with mixed case, numbers, and symbols",
-          "A simple word that's easy to remember",
-          "Your favorite sports team name"
-        ],
-        "correct": 1,
-        "explanation": "Strong passwords require at least 12 characters combining uppercase, lowercase, numbers, and symbols to resist brute-force attacks."
-      },
-      {
-        "question": "What percentage of breaches involve weak or stolen passwords?",
-        "options": [
-          "Over 80%",
-          "About 50%",
-          "Less than 30%",
-          "Around 60%"
-        ],
-        "correct": 0,
-        "explanation": "Over 80% of security breaches involve weak or stolen passwords, making password security critical for everyone."
-      },
-      {
-        "question": "What is the main benefit of using a password manager like Bitwarden or 1Password?",
-        "options": [
-          "It's free",
-          "It stores passwords securely and generates strong unique passwords",
-          "It works only on one device",
-          "It shares passwords with friends"
-        ],
-        "correct": 1,
-        "explanation": "Password managers securely store all passwords in one encrypted place and automatically generate strong, unique passwords for each account."
-      },
-      {
-        "question": "Why should you enable Two-Factor Authentication (2FA)?",
-        "options": [
-          "It makes login twice as slow",
-          "It blocks 99% of unauthorized access even if password is stolen",
-          "It's required by law",
-          "It replaces your password"
-        ],
-        "correct": 1,
-        "explanation": "2FA provides an additional security layer that blocks 99% of automated attacks, even when passwords are compromised."
-      },
-      {
-        "question": "What should you do if you receive an unexpected MFA/2FA prompt?",
-        "options": [
-          "Approve it quickly",
-          "Ignore it",
-          "Deny it and report to IT security immediately",
-          "Approve it and change password later"
-        ],
-        "correct": 2,
-        "explanation": "Unexpected MFA prompts indicate someone has your password. Deny immediately and report to IT security to prevent account takeover."
-      }
-    ],
-    "activity_3": [
-      {
         "question": "According to the video (Chapter 0:30), what is Social Engineering?",
         "options": [
           "Writing complex software scripts to crack firewall ports directly",
@@ -250,7 +193,7 @@
           "A marketing discipline for managing corporate social media accounts"
         ],
         "correct": 1,
-        "explanation": "Social engineering targets the human element rather than technical software vulnerabilities—manipulating human psychology, curiosity, and trust to breach security."
+        "explanation": "Social engineering targets the human element rather than technical software vulnerabilities\u2014manipulating human psychology, curiosity, and trust to breach security."
       },
       {
         "question": "As highlighted in the video (Chapter 1:09), what are the core traits that social engineers weaponize?",
@@ -295,6 +238,63 @@
         ],
         "correct": 1,
         "explanation": "Always slow down and pause. Never use phone numbers or links provided in the suspicious message. Verify independently through official channels and report it immediately."
+      }
+    ],
+    "activity_3": [
+      {
+        "question": "You receive an email from a known contractor claiming that their bank account details have changed and requesting immediate payment to a new account. What should you do?",
+        "options": [
+          "Update the account details and process the payment immediately",
+          "Reply to the email asking for confirmation",
+          "Verify the request through an official phone call or approved business channel before taking any action",
+          "Forward the email to colleagues for advice"
+        ],
+        "correct": 2,
+        "explanation": "Always verify bank account detail changes through an official, established phone call or trusted out-of-band communication channel before taking action."
+      },
+      {
+        "question": "An attacker compromises a vendor's mailbox and replies to an existing legitimate email conversation with a malicious attachment. Why is this attack particularly dangerous?",
+        "options": [
+          "The email comes from a trusted and familiar conversation thread",
+          "The attachment is always malware-free",
+          "The email bypasses all security controls automatically",
+          "Vendor emails cannot be inspected"
+        ],
+        "correct": 0,
+        "explanation": "Thread hijacking is dangerous because the attacker replies within an existing, trusted email thread from a compromised legitimate account, bypassing natural suspicion."
+      },
+      {
+        "question": "An email claims to be from the IT Department and asks you to verify your VPN credentials due to 'security upgrades' by clicking a link. What is the safest action?",
+        "options": [
+          "Enter your credentials immediately",
+          "Share your password with the sender",
+          "Access the official company portal directly and report the email if suspicious",
+          "Forward your credentials to your supervisor"
+        ],
+        "correct": 2,
+        "explanation": "Never click verification links in unexpected emails to enter credentials. Always navigate directly to official company portals and report suspicious requests."
+      },
+      {
+        "question": "An external email contains a link to download engineering drawings related to a pipeline project. Before opening the link, what should you verify?",
+        "options": [
+          "Whether the sender is trusted and the link points to a legitimate approved domain",
+          "Whether the email contains a company logo",
+          "Whether the email says 'confidential'",
+          "Whether other employees were copied"
+        ],
+        "correct": 0,
+        "explanation": "Always verify that the sender is legitimate and that the destination URL points to an approved, legitimate corporate file-sharing domain before clicking."
+      },
+      {
+        "question": "Why are AI-generated phishing emails considered more dangerous?",
+        "options": [
+          "They cannot be detected",
+          "They often contain fewer spelling and grammar mistakes and can be highly personalized",
+          "They automatically bypass firewalls",
+          "They are sent only to executives"
+        ],
+        "correct": 1,
+        "explanation": "Generative AI allows attackers to craft persuasive, grammatically flawless, and highly contextual spear-phishing messages at scale."
       }
     ],
     "activity_4": [

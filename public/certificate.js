@@ -23,7 +23,7 @@
       sigImg.src = 'signature.png?t=' + Date.now();
     } catch (e) { }
 
-    // Automatically keep cybershield logo asset in sync with cybershield.webp / cybershield.png
+    // Automatically keep cybershield logo asset in sync with cyber-logo.png
     try {
       const shieldImg = new Image();
       shieldImg.crossOrigin = 'anonymous';
@@ -53,10 +53,10 @@
               window.CERT_ASSETS.cybershield = c.toDataURL('image/png');
             } catch (e) { }
           };
-          fallback.src = 'cybershield.png?t=' + Date.now();
+          fallback.src = 'cyber-logo.png?t=' + Date.now();
         } catch (e) { }
       };
-      shieldImg.src = 'cybershield.webp?t=' + Date.now();
+      shieldImg.src = 'cyber-logo.png?t=' + Date.now();
     } catch (e) { }
 
     // Faded background watermark
@@ -116,21 +116,21 @@
     password: 'Password Security Awareness Program',
     mfa: 'Password Security Awareness Program',
 
-    activity_2: 'Email Security & Phishing Prevention Program',
-    'activity 2': 'Email Security & Phishing Prevention Program',
+    activity_2: 'QR Code Quishing Defence Program',
+    'activity 2': 'QR Code Quishing Defence Program',
+    'qr code': 'QR Code Quishing Defence Program',
+    quishing: 'QR Code Quishing Defence Program',
+    social: 'QR Code Quishing Defence Program',
+
+    activity_3: 'Email Security & Phishing Prevention Program',
+    'activity 3': 'Email Security & Phishing Prevention Program',
     email: 'Email Security & Phishing Prevention Program',
     phishing: 'Email Security & Phishing Prevention Program',
 
-    activity_3: 'Competency in Data Privacy and Protection Program',
-    'activity 3': 'Competency in Data Privacy and Protection Program',
+    activity_4: 'Competency in Data Privacy and Protection Program',
+    'activity 4': 'Competency in Data Privacy and Protection Program',
     privacy: 'Competency in Data Privacy and Protection Program',
-    data: 'Competency in Data Privacy and Protection Program',
-
-    activity_4: 'QR Code Quishing Defence Program',
-    'activity 4': 'QR Code Quishing Defence Program',
-    'qr code': 'QR Code Quishing Defence Program',
-    quishing: 'QR Code Quishing Defence Program',
-    social: 'QR Code Quishing Defence Program'
+    data: 'Competency in Data Privacy and Protection Program'
   };
 
   function resolveCertificateTitle(opts) {
@@ -204,9 +204,11 @@
 
     // ── Top logos (left: existing logo, right: cybershield logo) ──
     const LOGO_W = 42, LOGO_H = 18, LOGO_MARGIN = 18, LOGO_TOP = 12;
-    const rightLogo = assets.cybershield || assets.cyberLogo;
+    const rightLogo = assets.cyberLogo || assets.cybershield;
     if (assets.logo) placeImage(assets.logo, LOGO_MARGIN, LOGO_TOP, LOGO_W, LOGO_H);
-    if (rightLogo) placeImage(rightLogo, W - LOGO_MARGIN - LOGO_W, LOGO_TOP, LOGO_W, LOGO_H);
+    // The replacement CyberShield artwork is square; give it a square box so it
+    // remains legible instead of being squeezed into the old horizontal logo slot.
+    if (rightLogo) placeImage(rightLogo, W - LOGO_MARGIN - 28, 8, 28, 28);
 
     font('times', 'bold', 30, C.gold);
     text('CERTIFICATE OF PARTICIPATION', CX, baseline(46, 30), 'center', 0.28);
@@ -286,7 +288,10 @@
   function clearCertificateClaim(activity) {
     try {
       const actLower = String(activity || '').toLowerCase();
-      if (actLower.includes('4') || actLower.includes('qr') || actLower.includes('social')) {
+      // Legacy installs stored QR/social-engineering claims under Activity 4.
+      // Only clear those keys when Activity 4 itself is removed; Activity 2 is
+      // now the QR-code activity and must not clear another module's claim.
+      if (actLower.includes('activity 4') || actLower.includes('activity_4')) {
         localStorage.removeItem('ogdcl_cert_claimed_activity_4_qr_code');
         localStorage.removeItem('ogdcl_cert_claimed_activity_4_social_engineering');
         localStorage.removeItem('ogdcl_cert_claimed_activity_4');

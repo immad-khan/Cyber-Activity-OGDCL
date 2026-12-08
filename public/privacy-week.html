@@ -17,8 +17,8 @@
 
     <!-- jsPDF Library & Certificate Assets -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-    <script src="cert-assets.js?v=5" defer></script>
-    <script src="certificate.js?v=20261119_v3" defer></script>
+    <script src="cert-assets.js?v=6-cyber-logo" defer></script>
+    <script src="certificate.js?v=20261208_activity-map" defer></script>
     <script src="activity-lock.js?v=activity-banner-5" defer></script>
     <script src="https://www.youtube.com/iframe_api" defer></script>
 
@@ -702,6 +702,26 @@
                 font-size: 1.5rem;
             }
         }
+
+        .quiz-button.selected {
+            outline: 3px solid #facc15;
+            outline-offset: 2px;
+            filter: brightness(1.18);
+            transform: translateX(5px);
+        }
+        .quiz-next-button {
+            align-self: flex-end;
+            min-width: 130px;
+            padding: 12px 24px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #22c55e, #0891b2);
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .quiz-next-button:disabled { opacity: .5; cursor: not-allowed; }
     </style>
 </head>
 
@@ -1313,16 +1333,36 @@
             const optionsDiv = document.getElementById('quiz-options');
             optionsDiv.innerHTML = '';
 
+            let selectedAnswerIndex = null;
             quiz.options.forEach((option, index) => {
-                const button = document.createElement('button');
-                button.className = 'quiz-button';
-                button.textContent = option;
-                button.onclick = () => {
-                    optionsDiv.querySelectorAll('.quiz-button').forEach(btn => btn.disabled = true);
-                    handleQuizAnswer(index === quiz.correct);
+                const answerButton = document.createElement('button');
+                answerButton.className = 'quiz-button';
+                answerButton.textContent = option;
+                answerButton.setAttribute('aria-pressed', 'false');
+                answerButton.onclick = () => {
+                    if (typeof questionAnswered !== 'undefined' && questionAnswered) return;
+                    selectedAnswerIndex = index;
+                    optionsDiv.querySelectorAll('.quiz-button').forEach((button, answerIndex) => {
+                        button.classList.toggle('selected', answerIndex === index);
+                        button.setAttribute('aria-pressed', answerIndex === index ? 'true' : 'false');
+                    });
+                    nextButton.disabled = false;
                 };
-                optionsDiv.appendChild(button);
+                optionsDiv.appendChild(answerButton);
             });
+
+            const nextButton = document.createElement('button');
+            nextButton.type = 'button';
+            nextButton.className = 'quiz-next-button';
+            nextButton.textContent = 'Next';
+            nextButton.disabled = true;
+            nextButton.onclick = () => {
+                if (selectedAnswerIndex === null || nextButton.disabled) return;
+                nextButton.disabled = true;
+                optionsDiv.querySelectorAll('.quiz-button').forEach(button => button.disabled = true);
+                handleQuizAnswer(selectedAnswerIndex === quiz.correct, quiz.options[selectedAnswerIndex]);
+            };
+            optionsDiv.appendChild(nextButton);
 
             document.getElementById('quiz-result').innerHTML = '';
         }
@@ -1364,7 +1404,7 @@
                                 <div style="font-size: 0.8rem; letter-spacing: 1px; color: #48cae4; font-weight: 700;">CYBERSECURITY DEPARTMENT</div>
                                 <div style="font-size: 0.72rem; color: #cbd5e0; letter-spacing: 0.8px;">ISLAMABAD, PAKISTAN</div>
                             </div>
-                            <img src="cybershield.webp" alt="CyberShield" style="height: 44px; object-fit: contain;" onerror="this.src='cybershield-opt.png'">
+                            <img src="cyber-logo.png" alt="CyberShield" style="height: 44px; object-fit: contain;" onerror="this.src='cyber-logo.png'">
                         </div>
 
                         <div style="border-top: 1px solid rgba(0,255,255,0.3); border-bottom: 1px solid rgba(0,255,255,0.3); padding: 12px 0; margin: 12px 0;">
