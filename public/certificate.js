@@ -367,13 +367,8 @@
             return true;
           }
 
-          // If the user record still exists in the database, keep the certificate locked if claimed locally
-          if (resData.userExists) {
-            return localClaimed;
-          }
-
-          // ONLY if the server confirms the record does NOT exist in the database
-          // (which happens when the Admin explicitly deletes the user record),
+          // If the server confirms no certificate is claimed for this user+activity
+          // (e.g. when the Admin deletes the user's activity record),
           // clear the local claim so the participant can retake and earn a new certificate.
           if (localClaimed) clearCertificateClaim(activity);
           return false;
