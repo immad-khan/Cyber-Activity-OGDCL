@@ -1274,7 +1274,12 @@
         }
 
         // Handle Quiz Answer
+        let questionAnswered = false;
         function handleQuizAnswer(isCorrect) {
+            if (questionAnswered) return;
+            questionAnswered = true;
+            document.querySelectorAll('#quiz-options .quiz-button').forEach(btn => btn.disabled = true);
+
             totalQuestions++;
             const resultDiv = document.getElementById('quiz-result');
             let bonusPoints = 0;
@@ -1334,6 +1339,7 @@
 
         // Show New Quiz Question
         function showNewQuizQuestion() {
+            questionAnswered = false;
             currentQuizIndex = (currentQuizIndex + 1) % quizQuestions.length;
             const quiz = quizQuestions[currentQuizIndex];
 
@@ -1366,16 +1372,16 @@
             const userEmail = (currentUserEmail || localStorage.getItem('ogdcl_user_email') || '').trim().toLowerCase();
             const activityName = 'Activity 3: Email';
 
-            await saveToDatabase();
-
             const alreadyGenerated = (typeof window.checkCertificateClaimed === 'function')
                 ? await window.checkCertificateClaimed(displayName, activityName)
                 : false;
 
+            await saveToDatabase();
+
             quizSection.innerHTML = `
                 <div style="text-align: center; padding: 25px 20px;">
                     <div style="font-size: 3.5rem; margin-bottom: 10px;">${currentLevel.icon}</div>
-                    <h2 style="color: #00ffff; margin-bottom: 10px; font-size: 2.2rem;">Activity 2 Complete!</h2>
+                    <h2 style="color: #00ffff; margin-bottom: 10px; font-size: 2.2rem;">Activity 3 Complete!</h2>
                     <p style="color: #e2e8f0; font-size: 1.05rem; margin-bottom: 20px;">Congratulations! You have completed the Email Security & Phishing Threat Defense Assessment.</p>
                     
                     <!-- Official OGDCL Certificate Preview Card -->
