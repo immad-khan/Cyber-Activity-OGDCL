@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activity 2: QR Code - OGDCL</title>
+    <title>Activity 2: QR Code Security</title>
 
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-61N7MJQNCD"></script>
@@ -17,8 +17,8 @@
 
     <!-- jsPDF Library & Certificate Assets -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-    <script src="cert-assets.js?v=6-cyber-logo" defer></script>
-    <script src="certificate.js?v=20261208_activity-map" defer></script>
+    <script src="cert-assets.js?v=5" defer></script>
+    <script src="certificate.js?v=20261119_v3" defer></script>
     <script src="activity-lock.js?v=activity-banner-5" defer></script>
     <script src="https://www.youtube.com/iframe_api" defer></script>
 
@@ -348,7 +348,7 @@
         .video-container {
             position: relative;
             width: 100%;
-            padding-bottom: 56.25%;
+            aspect-ratio: 16 / 9;
             margin-bottom: 30px;
             border-radius: 15px;
             overflow: hidden;
@@ -386,6 +386,22 @@
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(186, 85, 211, 0.6);
             border-color: #ffffff;
+        }
+
+        .start-button:disabled,
+        .claim-video-btn:disabled {
+            background: #4a5568;
+            border-color: #718096;
+            color: #cbd5e0;
+            cursor: not-allowed;
+            opacity: 0.65;
+            box-shadow: none;
+        }
+
+        .start-button:disabled:hover,
+        .claim-video-btn:disabled:hover {
+            transform: none;
+            box-shadow: none;
         }
 
         .chapter-badge {
@@ -741,26 +757,6 @@
 
 
         }
-
-        .quiz-button.selected {
-            outline: 3px solid #facc15;
-            outline-offset: 2px;
-            filter: brightness(1.18);
-            transform: translateX(5px);
-        }
-        .quiz-next-button {
-            align-self: flex-end;
-            min-width: 130px;
-            padding: 12px 24px;
-            border: 0;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #22c55e, #0891b2);
-            color: #fff;
-            font: inherit;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .quiz-next-button:disabled { opacity: .5; cursor: not-allowed; }
     </style>
 </head>
 
@@ -801,11 +797,11 @@
         </div>
     </header>
 
-    <section id="sharedActivityVideoSection" style="display:none; margin-top:115px; padding:20px 20px 24px; text-align:center; background:radial-gradient(circle at center, rgba(168,85,247,.16), rgba(18,10,32,.96));">
-        <div style="max-width:900px; margin:0 auto;">
+    <section id="sharedActivityVideoSection" style="display:none; margin-top:95px; padding:10px 10px 14px; text-align:center; background:radial-gradient(circle at center, rgba(168,85,247,.16), rgba(18,10,32,.96));">
+        <div style="max-width:800px; margin:0 auto;">
             <div id="sharedActivityVideoTitle" role="heading" aria-level="2" style="display:block!important; visibility:visible!important; opacity:1!important; position:relative; z-index:1; color:#c084fc!important; font-size:clamp(1.5rem,3vw,2.2rem); font-weight:700; line-height:1.25; margin:0 0 10px;">Activity Video Briefing</div>
-            <p id="sharedActivityVideoSubtitle" style="max-width:720px; margin:0 auto 24px; color:rgba(243,232,255,.88); font-size:1.05rem; line-height:1.55;">Watch this shared cybersecurity briefing before starting the activities.</p>
-            <div id="sharedActivityVideoContainer" style="max-width:880px; margin:0 auto; border-radius:18px; overflow:hidden; box-shadow:0 15px 50px rgba(0,0,0,.5); border:2px solid rgba(168,85,247,.4); background:#000;"></div>
+            <p id="sharedActivityVideoSubtitle" style="max-width:620px; margin:0 auto 24px; color:rgba(243,232,255,.88); font-size:1.05rem; line-height:1.55;">Watch this shared cybersecurity briefing before starting the activities.</p>
+            <div id="sharedActivityVideoContainer" style="max-width:750px; margin:0 auto; border-radius:18px; overflow:hidden; box-shadow:0 15px 50px rgba(0,0,0,.5); border:2px solid rgba(168,85,247,.4); background:#000;"></div>
         </div>
     </section>
 
@@ -828,8 +824,8 @@
                     <span class="marks-badge">Video: 50 marks</span>
                     <span class="marks-badge">Quiz: 100 marks</span>
                     <div style="margin-top: 10px;">
-                        <button id="claimVideoBtn" onclick="awardVideoMarks()" class="claim-video-btn">
-                            🎁 Finished Watching? Claim 50 Video Marks
+                        <button id="claimVideoBtn" class="claim-video-btn" disabled>
+                            ⏳ Watch the Video to Unlock the Quiz
                         </button>
                     </div>
                 </div>
@@ -856,7 +852,7 @@
                     <div class="name-input-grid">
                         <input type="text" id="userNameStart" placeholder="Full Name *" required />
                     </div>
-                    <button onclick="startQuiz()" class="start-button">Start Quiz</button>
+                    <button id="startQuizBtn" onclick="startQuiz()" class="start-button" disabled>🔒 Watch the video to start quiz</button>
                 </div>
 
                 <div id="quiz-content" style="display: none;">
@@ -991,6 +987,11 @@
 
         // Start Quiz Function
         function startQuiz() {
+            if (!videoWatched) {
+                showNotification('Please complete the training video before starting the quiz.', 'warning');
+                return;
+            }
+
             const nameInput = document.getElementById('userNameStart');
             const userName = nameInput ? nameInput.value.trim() : '';
 
@@ -1104,6 +1105,7 @@
             if (!videoWatched) {
                 videoWatched = true;
                 updateScore(SCORING.video_completion);
+                setQuizAvailability();
                 showNotification('Video Complete! You earned 50 marks!', 'success');
                 celebrateVideoCompletion();
 
@@ -1132,9 +1134,29 @@
             }
         }
 
+        function setQuizAvailability() {
+            const startButton = document.getElementById('startQuizBtn');
+            if (startButton) {
+                startButton.disabled = !videoWatched;
+                startButton.textContent = videoWatched
+                    ? 'Start Quiz'
+                    : '🔒 Watch the video to start quiz';
+            }
+
+            const claimButton = document.getElementById('claimVideoBtn');
+            if (claimButton && videoWatched) {
+                claimButton.disabled = true;
+                claimButton.textContent = '✅ 50 Video Marks Claimed';
+                claimButton.style.background = 'linear-gradient(45deg, #2ec4b6, #20bf6b)';
+                claimButton.style.borderColor = '#2ec4b6';
+                claimButton.style.cursor = 'default';
+            }
+        }
+
         window.addEventListener('load', function () {
             updateScoreVisual();
             updateProgressBar();
+            setQuizAvailability();
 
             const savedName = localStorage.getItem('ogdcl_user_name');
             if (savedName && document.getElementById('userNameStart')) document.getElementById('userNameStart').value = savedName;
@@ -1424,36 +1446,16 @@
             const optionsDiv = document.getElementById('quiz-options');
             optionsDiv.innerHTML = '';
 
-            let selectedAnswerIndex = null;
             quiz.options.forEach((option, index) => {
-                const answerButton = document.createElement('button');
-                answerButton.className = 'quiz-button';
-                answerButton.textContent = option;
-                answerButton.setAttribute('aria-pressed', 'false');
-                answerButton.onclick = () => {
-                    if (typeof questionAnswered !== 'undefined' && questionAnswered) return;
-                    selectedAnswerIndex = index;
-                    optionsDiv.querySelectorAll('.quiz-button').forEach((button, answerIndex) => {
-                        button.classList.toggle('selected', answerIndex === index);
-                        button.setAttribute('aria-pressed', answerIndex === index ? 'true' : 'false');
-                    });
-                    nextButton.disabled = false;
+                const button = document.createElement('button');
+                button.className = 'quiz-button';
+                button.textContent = option;
+                button.onclick = () => {
+                    optionsDiv.querySelectorAll('.quiz-button').forEach(btn => btn.disabled = true);
+                    handleQuizAnswer(index === quiz.correct);
                 };
-                optionsDiv.appendChild(answerButton);
+                optionsDiv.appendChild(button);
             });
-
-            const nextButton = document.createElement('button');
-            nextButton.type = 'button';
-            nextButton.className = 'quiz-next-button';
-            nextButton.textContent = 'Next';
-            nextButton.disabled = true;
-            nextButton.onclick = () => {
-                if (selectedAnswerIndex === null || nextButton.disabled) return;
-                nextButton.disabled = true;
-                optionsDiv.querySelectorAll('.quiz-button').forEach(button => button.disabled = true);
-                handleQuizAnswer(selectedAnswerIndex === quiz.correct, quiz.options[selectedAnswerIndex]);
-            };
-            optionsDiv.appendChild(nextButton);
 
             document.getElementById('quiz-result').innerHTML = '';
         }
@@ -1495,7 +1497,7 @@
                                 <div style="font-size: 0.8rem; letter-spacing: 1px; color: #48cae4; font-weight: 700;">CYBERSECURITY DEPARTMENT</div>
                                 <div style="font-size: 0.72rem; color: #cbd5e0; letter-spacing: 0.8px;">ISLAMABAD, PAKISTAN</div>
                             </div>
-                            <img src="cyber-logo.png" alt="CyberShield" style="height: 44px; object-fit: contain;" onerror="this.src='cyber-logo.png'">
+                            <img src="cybershield.webp" alt="CyberShield" style="height: 44px; object-fit: contain;" onerror="this.src='cybershield-opt.png'">
                         </div>
 
                         <div style="border-top: 1px solid rgba(0,255,255,0.3); border-bottom: 1px solid rgba(0,255,255,0.3); padding: 12px 0; margin: 12px 0;">
@@ -1672,7 +1674,7 @@
                         <div class="name-input-grid">
                             <input type="text" id="userNameStart" placeholder="Full Name *" value="${currentUserName || ''}" required />
                         </div>
-                        <button onclick="startQuiz()" class="start-button">Start Quiz</button>
+                        <button id="startQuizBtn" onclick="startQuiz()" class="start-button" disabled>🔒 Watch the video to start quiz</button>
                     </div>
                     
                     <div id="quiz-content" style="display: none;">
@@ -1686,6 +1688,8 @@
                         <div id="quiz-result"></div>
                     </div>
                 `;
+
+                setQuizAvailability();
 
                 if (quizPointsToDeduct > 0) {
                     showNotification(`Quiz reset! ${quizPointsToDeduct} marks deducted. Video marks preserved.`, 'info');
