@@ -2143,7 +2143,7 @@
                 <div class="panel-title">
                   <span>❓</span> Assessment Questions (<span id="mcqCountHeader">5</span>)
                 </div>
-                <div class="panel-sub" id="mcqMarksSummary">20 Marks per question | Total 100 Quiz Marks</div>
+                <div class="panel-sub" id="mcqMarksSummary">Admin pool: 5 questions | Each attempt: 5 questions / 100 marks</div>
               </div>
               <div style="display:flex; gap:8px;">
                 <button class="btn-secondary" onclick="addNewMcqQuestion()">
@@ -3018,12 +3018,19 @@
     // ========================================================
     // MCQ / QUIZ QUESTIONS MANAGEMENT LOGIC
     // ========================================================
+    function isActivityModule(moduleId) {
+      return typeof moduleId === 'string' && /^activity_[1-4]$/.test(moduleId);
+    }
+
     function renderMcqEditor(modId) {
       const container = document.getElementById('mcqListContainer');
       const mcqs = moduleMcqsData[modId] || [];
+      const isActivity = isActivityModule(modId);
 
       document.getElementById('mcqCountHeader').textContent = mcqs.length;
-      document.getElementById('mcqMarksSummary').textContent = `${mcqs.length} Questions | 20 Marks each (Total: ${mcqs.length * 20} Marks)`;
+      document.getElementById('mcqMarksSummary').textContent = isActivity
+        ? `Admin pool: ${mcqs.length} questions | Each attempt: 5 questions / 100 marks${mcqs.length < 5 ? ' | Add at least 5 to publish' : ''}`
+        : `${mcqs.length} Questions | 20 Marks each (Total: ${mcqs.length * 20} Marks)`;
       updateAllTabBadges();
 
       if (mcqs.length === 0) {
@@ -3118,6 +3125,10 @@
     function deleteMcqQuestion(qIdx) {
       collectMcqsFromDom();
       const mcqs = moduleMcqsData[currentModuleId] || [];
+      if (isActivityModule(currentModuleId) && mcqs.length <= 5) {
+        showToast('Each activity must keep at least 5 questions in its admin pool.', 'warning');
+        return;
+      }
       if (!confirm(`Delete Question #${qIdx + 1}?`)) return;
 
       mcqs.splice(qIdx, 1);
@@ -3169,6 +3180,10 @@
 
       if (mcqs.length === 0) {
         showToast('Please add at least one question before saving', 'error');
+        return;
+      }
+      if (isActivityModule(currentModuleId) && mcqs.length < 5) {
+        showToast('Each activity requires at least 5 questions. Add more before saving.', 'error');
         return;
       }
 

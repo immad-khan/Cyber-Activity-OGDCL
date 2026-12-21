@@ -226,6 +226,16 @@
     let currentLoadedVideoUrl = null;
     let currentLoadedVideoType = null;
 
+    function ensureYoutubeApiUrl(url) {
+        try {
+            const parsed = new URL(url, window.location.href);
+            parsed.searchParams.set('enablejsapi', '1');
+            return parsed.toString();
+        } catch (error) {
+            return url;
+        }
+    }
+
     function syncDynamicVideo(vidCfg) {
         // Handle landing page (index) dynamic visibility, headings & video
         const landingSec = document.getElementById('landingVideoSection');
@@ -285,8 +295,10 @@
         const container = document.querySelector('.video-container');
         if (!container) return;
 
-        const targetType = vidCfg.sourceType === 'youtube' ? 'youtube' : 'mp4';
         const targetUrl = vidCfg.url.trim();
+        const targetType = vidCfg.sourceType === 'youtube' || targetUrl.includes('youtube.com') || targetUrl.includes('youtu.be')
+            ? 'youtube'
+            : 'mp4';
 
         if (currentLoadedVideoUrl === targetUrl && currentLoadedVideoType === targetType) {
             return;
@@ -297,27 +309,13 @@
 
         if (targetType === 'youtube') {
             container.innerHTML = `
-                <iframe id="trainingVideoIframe" 
-                        src="${targetUrl}" 
-                        title="${vidCfg.title || 'Training Video'}" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                <iframe id="trainingVideoIframe"
+                        src="${ensureYoutubeApiUrl(targetUrl)}"
+                        title="${vidCfg.title || 'Training Video'}"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         allowfullscreen style="width:100%;height:100%;border:none;border-radius:15px;aspect-ratio:16/9;">
                 </iframe>
             `;
-
-            const marksDisplay = document.querySelector('.marks-display');
-            if (marksDisplay && !document.getElementById('claimVideoBtn')) {
-                const claimDiv = document.createElement('div');
-                claimDiv.style.marginTop = '10px';
-                claimDiv.innerHTML = `
-                    <button id="claimVideoBtn" onclick="if(typeof awardVideoMarks === 'function'){awardVideoMarks();}else if(typeof window.claimVideoDefault === 'function'){window.claimVideoDefault();}" 
-                            class="claim-video-btn" 
-                            style="background: linear-gradient(45deg, #00ffff, #00b4d8); border: none; color: #000; padding: 10px 22px; border-radius: 20px; font-weight: 700; cursor: pointer; transition: transform 0.2s;">
-                        🎁 Finished Watching? Claim 50 Video Marks
-                    </button>
-                `;
-                marksDisplay.appendChild(claimDiv);
-            }
         } else {
             container.innerHTML = `
                 <video id="trainingVideo" controls controlsList="nodownload" preload="none" playsinline poster="${vidCfg.poster || ''}" style="width:100%;border-radius:15px;display:block;">
@@ -325,12 +323,17 @@
                     Your browser does not support HTML5 video streaming.
                 </video>
             `;
+        }
 
+        // Rebind after every admin-driven player replacement.
+        if (window.CyberActivity) {
+            window.CyberActivity.initializeVideoPlayer();
+        } else {
             const vid = document.getElementById('trainingVideo');
             if (vid) {
                 vid.addEventListener('ended', function() {
                     if (typeof awardVideoMarks === 'function') {
-                        awardVideoMarks();
+                        awardVideoMarks('mp4');
                     } else if (typeof window.claimVideoDefault === 'function') {
                         window.claimVideoDefault();
                     }
@@ -394,55 +397,47 @@
         }
     }
 
-    // ── Dynamic MCQs Sync ──
+    // ── Dynamic MCQs Sync ─-
     let lastLoadedMcqHash = null;
-
-    function sampleQuizQuestions(pool, maxCount = 5) {
-        if (!Array.isArray(pool) || pool.length <= maxCount) return pool ? pool.slice() : [];
-        const copy = [...pool];
-        for (let i = copy.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy.slice(0, maxCount);
-    }
 
     function syncDynamicMcqs(mcqs) {
         if (!Array.isArray(mcqs) || mcqs.length === 0) return;
-        
-        // Expose full pool globally for quiz session resets / restarts
-        window.allModuleMcqsPool = mcqs;
 
+        // Keep the complete admin pool for future attempts. Do not replace an
+        // array that is currently being answered by the participant.
+        window.allModuleMcqsPool = mcqs;
         const hash = JSON.stringify(mcqs);
         if (hash === lastLoadedMcqHash) return;
         lastLoadedMcqHash = hash;
 
-        // If admin added more than 5 questions, select any 5 questions for users
-        const activeQuestions = sampleQuizQuestions(mcqs, 5);
-
-        // 1. If page has dedicated updater
         if (typeof window.applyDynamicQuizQuestions === 'function') {
-            window.applyDynamicQuizQuestions(activeQuestions, mcqs);
+            window.applyDynamicQuizQuestions(mcqs, mcqs);
         }
-
-        // 2. If window.quizQuestions exists
-        if (Array.isArray(window.quizQuestions)) {
-            window.quizQuestions.splice(0, window.quizQuestions.length, ...activeQuestions);
-        }
+        // Never replace window.quizQuestions here: it may be the array for an
+        // attempt currently being answered. Each page selects its next attempt
+        // through its quiz manager when the participant starts or retakes.
     }
 
     window.claimVideoDefault = function() {
-        if (window.videoWatched) {
+        const alreadyWatched = typeof videoWatched !== 'undefined' ? videoWatched : window.videoWatched;
+        if (alreadyWatched) {
             if (typeof showNotification === 'function') showNotification('Video marks already awarded!', 'info');
             return;
         }
-        window.videoWatched = true;
-        if (typeof updateScore === 'function') updateScore(50, 'video_completed');
+
+        if (typeof videoWatched !== 'undefined') videoWatched = true;
+        else window.videoWatched = true;
+        if (typeof updateScore === 'function') updateScore(50, { silentLevelUp: true });
+        if (typeof setQuizAvailability === 'function') setQuizAvailability();
         if (typeof showNotification === 'function') showNotification('Video Complete! You earned 50 marks!', 'success');
         if (typeof celebrateVideoCompletion === 'function') celebrateVideoCompletion();
         const btn = document.getElementById('claimVideoBtn');
-        if (btn) { btn.disabled = true; btn.textContent = '✅ 50 Video Marks Awarded!'; }
-        if (typeof saveToDatabase === 'function' && window.currentUserName) saveToDatabase();
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = '✅ 50 Video Marks Awarded!';
+        }
+        const userName = typeof currentUserName !== 'undefined' ? currentUserName : window.currentUserName;
+        if (typeof saveToDatabase === 'function' && userName) saveToDatabase();
     };
 
     let lastKnownLock = null;

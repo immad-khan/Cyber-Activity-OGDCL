@@ -20,6 +20,15 @@ const DEFAULT_ACTIVITY_LOCKS = {
   activity_4: false  // Activity 4: Data Privacy
 };
 
+const ACTIVITY_MODULE_IDS = new Set(Object.keys(DEFAULT_ACTIVITY_LOCKS));
+
+function validateActivityMcqs(moduleId, mcqs) {
+  if (ACTIVITY_MODULE_IDS.has(moduleId) && (!Array.isArray(mcqs) || mcqs.length < 5)) {
+    return 'Activity modules require at least 5 questions. Additional questions are allowed and randomized per attempt.';
+  }
+  return null;
+}
+
 const DEFAULT_MODULE_VIDEOS = {
   index: {
     id: 'index',
@@ -646,6 +655,10 @@ export default async function handler(req, res) {
 
       // 7. Update Specific Module MCQs: { moduleId: 'index' | 'activity_1'..4, mcqs: [ ... ] }
       if (body.moduleId && Array.isArray(body.mcqs)) {
+        const validationError = validateActivityMcqs(body.moduleId, body.mcqs);
+        if (validationError) {
+          return res.status(400).json({ success: false, error: validationError });
+        }
         const modKey = body.moduleId;
         curModuleMcqs[modKey] = body.mcqs.map((q, idx) => ({
           question: String(q.question || `Question ${idx + 1}`).trim(),
@@ -658,6 +671,12 @@ export default async function handler(req, res) {
 
       // 8. Bulk Module MCQs if provided: { moduleMcqs: { index: [...], ... } }
       if (body.moduleMcqs && typeof body.moduleMcqs === 'object') {
+        for (const [modKey, mcqs] of Object.entries(body.moduleMcqs)) {
+          const validationError = validateActivityMcqs(modKey, mcqs);
+          if (validationError) {
+            return res.status(400).json({ success: false, error: validationError });
+          }
+        }
         curModuleMcqs = { ...curModuleMcqs, ...body.moduleMcqs };
         await saveDbSetting('module_mcqs', JSON.stringify(curModuleMcqs));
       }

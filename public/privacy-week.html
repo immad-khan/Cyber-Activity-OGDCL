@@ -26,8 +26,8 @@
     ></script>
     <script src="cert-assets.js?v=5" defer></script>
     <script src="certificate.js?v=20261119_v3" defer></script>
+    <script src="activity-common.js?v=1"></script>
     <script src="activity-lock.js?v=activity-banner-5" defer></script>
-    <script src="https://www.youtube.com/iframe_api" defer></script>
 
     <style>
       * {
@@ -734,9 +734,13 @@
           </div>
 
           <div class="score-display">
-            Score: <span id="userScore">0</span>/150
+            <div>
+              <span id="levelIcon">🔓</span>
+              <span id="levelName">Beginner</span>
+            </div>
+            <div>Score: <span id="userScore">0</span>/150</div>
             <div class="progress-container">
-              <div class="progress-bar" id="scoreProgressBar"></div>
+              <div class="progress-bar" id="progressBar"></div>
             </div>
           </div>
         </div>
@@ -930,22 +934,9 @@
 
     <script>
       // Scoring Configuration
-      const SCORING = {
-        video_completion: 50,
-        quiz_correct: 20,
-        max_score: 150,
-      };
+      const SCORING = window.CyberActivity.SCORING;
+      const SECURITY_LEVELS = window.CyberActivity.SECURITY_LEVELS;
 
-      // Security Levels
-      const SECURITY_LEVELS = [
-            { name: 'Beginner', threshold: 0, color: '#ff6b6b', icon: '🔓', bgColor: 'rgba(255, 107, 107, 0.2)' },
-            { name: 'Aware', threshold: 30, color: '#ffd93d', icon: '⚠️', bgColor: 'rgba(255, 217, 61, 0.2)' },
-            { name: 'Cautious', threshold: 60, color: '#6bcf7f', icon: '🛡️', bgColor: 'rgba(107, 207, 127, 0.2)' },
-            { name: 'Secure', threshold: 90, color: '#ba55d3', icon: '🔐', bgColor: 'rgba(186, 85, 211, 0.2)' },
-            { name: 'Expert', threshold: 120, color: '#45b7d1', icon: '👑', bgColor: 'rgba(69, 183, 209, 0.2)' },
-            { name: 'Guardian', threshold: 150, color: '#ff00ff', icon: '🚀', bgColor: 'rgba(255, 0, 255, 0.2)' }
-        ];
-      
       // State Variables
       let userScore = 0;
       let videoWatched = false;
@@ -958,7 +949,7 @@
       let currentEmployeeId = '';
       let currentDepartment = '';
       let currentDesignation = '';
-      let securityLevelAchieved = 'Privacy Novice';
+      let securityLevelAchieved = 'Beginner';
 
       // Quiz Questions Data (5 Questions = 100 Marks)
       window.quizQuestions = [
@@ -1028,16 +1019,15 @@
             "Security controls must never be bypassed informally. Any modification or exemption must follow the organization's approved exception and risk management process.",
         },
       ];
-      let quizQuestions = window.quizQuestions;
+      const fallbackQuizQuestions = window.quizQuestions.slice();
+      const quizManager = window.CyberActivity.createQuizManager(
+        fallbackQuizQuestions,
+        'activity_4'
+      );
+      let quizQuestions = fallbackQuizQuestions;
 
-      window.applyDynamicQuizQuestions = function (newMcqs) {
-        if (Array.isArray(newMcqs) && newMcqs.length > 0) {
-          const pool =
-            newMcqs.length > 5
-              ? [...newMcqs].sort(() => 0.5 - Math.random()).slice(0, 5)
-              : newMcqs;
-          quizQuestions.splice(0, quizQuestions.length, ...pool);
-        }
+      window.applyDynamicQuizQuestions = function(newMcqs, fullPool) {
+        quizManager.setPool(fullPool || window.allModuleMcqsPool || newMcqs || []);
       };
 
       // Mobile Menu Toggle
@@ -1058,111 +1048,47 @@
         });
       }
 
-      // YouTube IFrame API & Video Completion Handler
-      let ytPlayer;
-      let ytPlayerIframe;
-      function initializeYouTubePlayer() {
-        const iframe = document.getElementById('trainingVideoIframe');
-        if (
-          !window.YT ||
-          !window.YT.Player ||
-          !iframe ||
-          iframe === ytPlayerIframe
-        ) {
+      // Video completion is bound by the shared activity player.
+
+      function awardVideoMarks(source = 'auto') {
+        if (videoWatched) {
+          showNotification('You have already claimed your video marks!', 'info');
           return;
         }
 
-        ytPlayerIframe = iframe;
-        ytPlayer = new window.YT.Player(iframe.id, {
-          events: {
-            onStateChange: onPlayerStateChange,
-          },
-        });
-      }
-
-      function onYouTubeIframeAPIReady() {
-        initializeYouTubePlayer();
-      }
-
-      const videoContainer = document.querySelector('.video-container');
-      if (videoContainer) {
-        new MutationObserver(initializeYouTubePlayer).observe(videoContainer, {
-          childList: true,
-          subtree: true,
-        });
-      }
-
-      function onPlayerStateChange(event) {
-        // YT.PlayerState.ENDED is 0
-        if (event.data === 0) {
-          awardVideoMarks(true);
-        }
-      }
-
-      function awardVideoMarks(youtubeVideoEnded = false) {
-        const video = document.getElementById('trainingVideo');
-        if (!youtubeVideoEnded && (!video || !video.ended)) {
-          showNotification(
-            'Please complete the training video before continuing.',
-            'warning',
-          );
+        const nativeVideo = document.getElementById('trainingVideo');
+        const isNativeCompletion = source === 'mp4' || (source === 'auto' && nativeVideo);
+        if (isNativeCompletion && (!nativeVideo || !nativeVideo.ended)) {
+          showNotification('Please complete the training video before continuing.', 'warning');
           return;
         }
 
-        if (!videoWatched) {
-          videoWatched = true;
-          updateScore(SCORING.video_completion);
-          setQuizAvailability();
-          showNotification('Video Complete! You earned 50 marks!', 'success');
-          celebrateVideoCompletion();
+        videoWatched = true;
+        updateScore(SCORING.video_completion, { silentLevelUp: true });
+        setQuizAvailability();
+        showNotification('Video Complete! You earned 50 marks!', 'success');
+        celebrateVideoCompletion();
 
-          const claimBtn = document.getElementById('claimVideoBtn');
-          if (claimBtn) {
-            claimBtn.disabled = true;
-            claimBtn.innerHTML = '✅ 50 Video Marks Claimed';
-            claimBtn.style.background =
-              'linear-gradient(45deg, #2ec4b6, #20bf6b)';
-            claimBtn.style.borderColor = '#2ec4b6';
-            claimBtn.style.cursor = 'default';
-          }
+        const claimBtn = document.getElementById('claimVideoBtn');
+        if (claimBtn) {
+          claimBtn.disabled = true;
+          claimBtn.classList.add('completed');
+          claimBtn.textContent = '✅ 50 Video Marks Awarded!';
+        }
 
-          if (currentUserName) {
-            saveToDatabase();
-          }
+        if (currentUserName) saveToDatabase();
 
-          if (typeof gtag !== 'undefined') {
-            gtag('event', 'video_complete', {
-              event_category: 'engagement',
-              event_label: 'Activity 4 Video Completed',
-              value: SCORING.video_completion,
-            });
-          }
-        } else {
-          showNotification(
-            'You have already claimed the 50 video marks!',
-            'info',
-          );
+        if (typeof gtag !== 'undefined') {
+          gtag('event', 'video_complete', {
+            event_category: 'engagement',
+            event_label: 'Activity 4 Video Completed',
+            value: SCORING.video_completion
+          });
         }
       }
 
       function setQuizAvailability() {
-        const startButton = document.getElementById('startQuizBtn');
-        if (startButton) {
-          startButton.disabled = !videoWatched;
-          startButton.textContent = videoWatched
-            ? 'Start Quiz'
-            : '🔒 Watch the video to start quiz';
-        }
-
-        const claimButton = document.getElementById('claimVideoBtn');
-        if (claimButton && videoWatched) {
-          claimButton.disabled = true;
-          claimButton.textContent = '✅ 50 Video Marks Claimed';
-          claimButton.style.background =
-            'linear-gradient(45deg, #2ec4b6, #20bf6b)';
-          claimButton.style.borderColor = '#2ec4b6';
-          claimButton.style.cursor = 'default';
-        }
+        window.CyberActivity.setQuizAvailability(videoWatched);
       }
 
       // Initialize Page
@@ -1176,69 +1102,36 @@
       });
 
       function celebrateVideoCompletion() {
-        const celebration = document.createElement('div');
-        celebration.style.cssText = `
-          position: fixed;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          background: linear-gradient(45deg, rgba(0, 180, 216, 0.96), rgba(0, 119, 182, 0.96));
-          color: white;
-          padding: 40px 50px;
-          border-radius: 25px;
-          z-index: 20000;
-          text-align: center;
-          box-shadow: 0 25px 80px rgba(0, 0, 0, 0.7);
-          backdrop-filter: blur(20px);
-          border: 3px solid #00ffff;
-          animation: modalAppear 0.5s ease-out;
-          max-width: 450px;
-          width: calc(100% - 32px);
-        `;
-        celebration.innerHTML = `
-          <div style="font-size: 5rem; margin-bottom: 20px;">🎓</div>
-          <h2 style="margin-bottom: 15px; font-size: 2rem;">Training Complete!</h2>
-          <div style="background: rgba(255, 255, 255, 0.2); padding: 15px; border-radius: 15px; margin: 20px 0;">
-            <p style="font-size: 1.8rem; font-weight: bold; margin: 0;">+50 Marks</p>
-          </div>
-          <p style="font-size: 0.95rem; opacity: 0.9;">Now take the quiz to earn 100 more marks!</p>
-          <button onclick="this.parentElement.remove()" style="background: rgba(255, 255, 255, 0.2); border: 2px solid rgba(255, 255, 255, 0.4); color: white; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-weight: 600; margin-top: 15px;">
-            Continue
-          </button>
-        `;
-
-        document.body.appendChild(celebration);
-        setTimeout(() => {
-          if (document.body.contains(celebration)) {
-            celebration.remove();
-          }
-        }, 8000);
+        window.CyberActivity.showVideoCompletion(userScore);
       }
 
       // Start Quiz Function
       function startQuiz() {
         if (!videoWatched) {
-          showNotification(
-            'Please complete the training video before starting the quiz.',
-            'warning',
-          );
+          showNotification('Please complete the training video before starting the quiz.', 'warning');
           return;
         }
 
         const nameInput = document.getElementById('userNameStart');
-        const name = nameInput ? nameInput.value.trim() : '';
-
-        if (!name || name.length < 2) {
+        const userName = nameInput ? nameInput.value.trim() : '';
+        if (!userName || userName.length < 2) {
           showNotification('Please enter a valid full name!', 'warning');
-          nameInput?.focus();
+          if (nameInput) nameInput.focus();
           return;
         }
-        currentUserName = name;
+        currentUserName = userName;
 
         try {
-          localStorage.setItem('ogdcl_user_name', name);
+          localStorage.setItem('ogdcl_user_name', userName);
         } catch (e) {}
 
+        const nextQuestions = quizManager.nextAttempt();
+        if (nextQuestions.length !== SCORING.question_count) {
+          showNotification('Please add at least five valid questions before starting the quiz.', 'error');
+          return;
+        }
+        quizQuestions = nextQuestions;
+        window.quizQuestions = quizQuestions;
         currentQuizIndex = 0;
         totalQuestions = 0;
         correctAnswers = 0;
@@ -1246,67 +1139,57 @@
 
         document.getElementById('name-input-section').style.display = 'none';
         document.getElementById('quiz-content').style.display = 'block';
-        document.getElementById('displayUserName').textContent =
-          currentUserName;
+        document.getElementById('displayUserName').textContent = userName;
 
         showNewQuizQuestion();
-        showNotification(
-          `Welcome ${name}! Each question is worth 20 marks!`,
-          'success',
-        );
+        showNotification(`Welcome ${userName}! Each question is worth 20 marks!`, 'success');
 
         if (typeof gtag !== 'undefined') {
           gtag('event', 'quiz_start', {
             event_category: 'engagement',
             event_label: 'Activity 4 Quiz Started',
-            user_name: name,
+            user_name: userName
           });
         }
       }
 
       // Update Score and UI
-      function updateScore(points) {
-        userScore = Math.min(userScore + points, SCORING.max_score);
-        document.getElementById('userScore').textContent = userScore;
+function updateScore(points, options = {}) {
+        userScore = window.CyberActivity.clampScore(userScore + points);
+        const scoreElement = document.getElementById('userScore');
+        if (scoreElement) scoreElement.textContent = userScore;
 
-        const previousLevel = securityLevelAchieved;
         const newLevel = getCurrentSecurityLevel();
-
-        if (newLevel.name !== previousLevel) {
+        if (newLevel.name !== securityLevelAchieved) {
+          const oldLevel = securityLevelAchieved;
           securityLevelAchieved = newLevel.name;
-          showLevelUpNotification(newLevel);
+          const suppressLevelUp = options === 'video_completed' || (options && options.silentLevelUp === true);
+          if (!suppressLevelUp) showLevelUpNotification(oldLevel, newLevel);
         }
 
         updateScoreVisual();
         updateProgressBar();
+        animateScoreIncrease();
       }
 
-      // Get Current Security Level
       function getCurrentSecurityLevel() {
-        for (let i = SECURITY_LEVELS.length - 1; i >= 0; i--) {
-          if (userScore >= SECURITY_LEVELS[i].min) {
-            return SECURITY_LEVELS[i];
-          }
-        }
-        return SECURITY_LEVELS[0];
+        return window.CyberActivity.getLevelForScore(userScore);
       }
 
-      // Update Score Visual Styling
       function updateScoreVisual() {
-        const currentLevel = getCurrentSecurityLevel();
-        const scoreDisplay = document.querySelector('.score-display');
-        if (scoreDisplay) {
-          scoreDisplay.style.borderColor = currentLevel.color;
-        }
+        window.CyberActivity.updateScoreVisual(userScore);
       }
 
-      // Update Header Progress Bar
       function updateProgressBar() {
-        const percentage = Math.min((userScore / SCORING.max_score) * 100, 100);
-        const progressBar = document.getElementById('scoreProgressBar');
-        if (progressBar) {
-          progressBar.style.width = `${percentage}%`;
-        }
+        window.CyberActivity.updateProgressBar(userScore);
+      }
+
+      function animateScoreIncrease() {
+        window.CyberActivity.animateScoreIncrease();
+      }
+
+      function showLevelUpNotification(oldLevel, newLevel) {
+        window.CyberActivity.showLevelUpNotification(newLevel, userScore);
       }
 
       // Save Results to Database via /api/save-username
@@ -1384,101 +1267,12 @@
         }
       }
 
-      // Show Level Up Notification
-        function showLevelUpNotification(oldLevel, newLevel) {
-            const notification = document.createElement('div');
-            notification.style.cssText = `
-                position: fixed;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                background: linear-gradient(45deg, ${newLevel.color}, ${newLevel.color}aa);
-                color: white;
-                padding: 40px 50px;
-                border-radius: 25px;
-                z-index: 20000;
-                text-align: center;
-                box-shadow: 0 25px 80px rgba(0,0,0,0.6);
-                backdrop-filter: blur(20px);
-                border: 3px solid ${newLevel.color};
-                animation: levelUpAnimation 1s ease-out;
-                max-width: 450px;
-            `;
-
-            notification.innerHTML = `
-                <div style="font-size: 5rem; margin-bottom: 20px;">${newLevel.icon}</div>
-                <h2 style="margin-bottom: 15px; font-size: 2.5rem;">LEVEL UP!</h2>
-                <p style="margin-bottom: 10px; font-size: 1.2rem;">You've reached</p>
-                <p style="margin-bottom: 20px; font-size: 1.8rem; font-weight: bold;">${newLevel.name} Level</p>
-                <p style="font-size: 1rem; opacity: 0.9; margin-bottom: 25px;">Total Score: ${userScore}/150 marks</p>
-                <button onclick="this.parentElement.remove()" 
-                        style="background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.4); color: white; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-weight: 600;">
-                    Continue Learning
-                </button>
-            `;
-
-            document.body.appendChild(notification);
-
-            if (typeof gtag !== 'undefined') {
-                gtag('event', 'level_up', {
-                    'event_category': 'achievement',
-                    'event_label': newLevel.name,
-                    'value': userScore
-                });
-            }
-
-            setTimeout(() => {
-                if (document.body.contains(notification)) {
-                    notification.remove();
-                }
-            }, 10000);
-        }
-
-        // Show Notification
+      // Show Notification
         function showNotification(message, type = 'info') {
-            const colors = {
-                info: 'linear-gradient(45deg, #ba55d3, #9370db)',
-                success: 'linear-gradient(45deg, #96ceb4, #4ecdc4)',
-                warning: 'linear-gradient(45deg, #ffeaa7, #fab1a0)',
-                error: 'linear-gradient(45deg, #ff6b6b, #ee5a52)'
-            };
+        window.CyberActivity.showNotification(message, type);
+      }
 
-            const notification = document.createElement('div');
-            notification.style.cssText = `
-                position: fixed;
-                top: 140px;
-                right: 30px;
-                background: ${colors[type]};
-                color: white;
-                padding: 20px 30px;
-                border-radius: 20px;
-                z-index: 15000;
-                animation: slideInNotification 0.7s ease-out;
-                box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-                max-width: 380px;
-                font-weight: 500;
-                backdrop-filter: blur(15px);
-                border: 2px solid rgba(255,255,255,0.3);
-                font-size: 0.95rem;
-            `;
-
-            notification.innerHTML = `
-                <div style="display: flex; align-items: flex-start; gap: 12px;">
-                    <span style="flex: 1;">${message}</span>
-                    <button onclick="this.parentElement.parentElement.remove()" 
-                            style="background: none; border: none; color: white; font-size: 20px; cursor: pointer; opacity: 0.7; padding: 0;">×</button>
-                </div>
-            `;
-
-            document.body.appendChild(notification);
-
-            setTimeout(() => {
-                if (document.body.contains(notification)) {
-                    notification.remove();
-                }
-            }, 5000);
-        }
- // Handle Quiz Answer
+      // Handle Quiz Answer
       function handleQuizAnswer(isCorrect) {
         if (quizAnswerSubmitted) return;
         quizAnswerSubmitted = true;
@@ -1560,22 +1354,22 @@
           showQuizCompletion();
           return;
         }
-
         quizAnswerSubmitted = false;
         const quiz = quizQuestions[currentQuizIndex];
-        document.getElementById('quiz-question').innerHTML =
-          `<strong>Question ${currentQuizIndex + 1}/${quizQuestions.length}:</strong><br>${quiz.question}`;
+        const questionElement = document.getElementById('quiz-question');
+        questionElement.textContent = '';
+        const questionLabel = document.createElement('strong');
+        questionLabel.textContent = `Question ${currentQuizIndex + 1}/${quizQuestions.length}:`;
+        questionElement.append(questionLabel, document.createElement('br'), document.createTextNode(quiz.question));
 
         const optionsDiv = document.getElementById('quiz-options');
         optionsDiv.innerHTML = '';
-
+        const labels = ['A', 'B', 'C', 'D'];
         quiz.options.forEach((option, index) => {
           const button = document.createElement('button');
           button.className = 'quiz-button';
-          button.textContent = option;
-          button.onclick = () => {
-            handleQuizAnswer(index === quiz.correct);
-          };
+          button.textContent = `${labels[index]}) ${option}`;
+          button.onclick = () => handleQuizAnswer(index === quiz.correct);
           optionsDiv.appendChild(button);
         });
 
@@ -1837,13 +1631,9 @@
           correctAnswers = 0;
           totalQuestions = 0;
 
-          const newLevel = getCurrentSecurityLevel();
-          if (newLevel.name !== securityLevelAchieved) {
-            securityLevelAchieved = newLevel.name;
-            updateScoreVisual();
-          }
-
-          updateProgressBar();
+          securityLevelAchieved = getCurrentSecurityLevel().name;
+        updateScoreVisual();
+        updateProgressBar();
 
           const quizSection = document.querySelector('.quiz-section');
           quizSection.innerHTML = `
