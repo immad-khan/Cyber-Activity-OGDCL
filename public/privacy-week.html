@@ -1,1227 +1,1446 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Activity 4: Data Privacy - OGDCL</title>
 
     <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-61N7MJQNCD"></script>
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-61N7MJQNCD"
+    ></script>
     <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-        gtag('config', 'G-61N7MJQNCD');
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-61N7MJQNCD');
     </script>
 
     <!-- jsPDF Library & Certificate Assets -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-    <script src="cert-assets.js?v=6-cyber-logo" defer></script>
-    <script src="certificate.js?v=20261208_activity-map" defer></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+      defer
+    ></script>
+    <script src="cert-assets.js?v=5" defer></script>
+    <script src="certificate.js?v=20261119_v3" defer></script>
     <script src="activity-lock.js?v=activity-banner-5" defer></script>
     <script src="https://www.youtube.com/iframe_api" defer></script>
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(
+          135deg,
+          #0f0f23 0%,
+          #1a1a3a 50%,
+          #2d1b69 100%
+        );
+        color: #ffffff;
+        overflow-x: hidden;
+        line-height: 1.6;
+      }
+
+      .header {
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(15px);
+        padding: 20px 0;
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+      }
+
+      .header-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 10px;
+      }
+
+      .nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .logo {
+        font-size: 2rem;
+        font-weight: bold;
+        background: linear-gradient(45deg, #00ffff, #00b4d8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        white-space: nowrap;
+        text-decoration: none;
+      }
+
+      .logo a {
+        text-decoration: none;
+        background: linear-gradient(45deg, #00ffff, #00b4d8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        cursor: pointer;
+        padding: 10px;
+        z-index: 1001;
+        position: relative;
+      }
+
+      .hamburger span {
+        width: 30px;
+        height: 3px;
+        background: linear-gradient(45deg, #00ffff, #00b4d8);
+        margin: 4px 0;
+        border-radius: 3px;
+        transition: all 0.3s ease;
+      }
+
+      .hamburger.active span:nth-child(1) {
+        transform: rotate(45deg) translate(8px, 8px);
+      }
+
+      .hamburger.active span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .hamburger.active span:nth-child(3) {
+        transform: rotate(-45deg) translate(8px, -8px);
+      }
+
+      .weeks-buttons {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
+      .week-button {
+        padding: 10px 20px;
+        background: linear-gradient(
+          45deg,
+          rgba(0, 255, 255, 0.15),
+          rgba(0, 180, 216, 0.2)
+        );
+        backdrop-filter: blur(15px);
+        border-radius: 30px;
+        border: 2px solid rgba(0, 255, 255, 0.4);
+        transition: all 0.4s ease;
+        cursor: pointer;
+        text-decoration: none;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .week-button:hover:not(.locked) {
+        background: linear-gradient(
+          45deg,
+          rgba(0, 255, 255, 0.35),
+          rgba(0, 180, 216, 0.35)
+        );
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 255, 255, 0.4);
+      }
+
+      .week-button.active {
+        background: linear-gradient(45deg, #00b4d8, #0077b6);
+        border-color: #00ffff;
+        box-shadow: 0 8px 30px rgba(0, 255, 255, 0.5);
+      }
+
+      .week-button.locked {
+        background: rgba(100, 100, 100, 0.3);
+        border: 2px solid rgba(150, 150, 150, 0.4);
+        cursor: not-allowed;
+        opacity: 0.6;
+      }
+
+      .back-home-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 !important;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        border-radius: 50% !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        cursor: pointer;
+        text-decoration: none;
+        flex-shrink: 0;
+        transition:
+          transform 0.3s ease,
+          filter 0.3s ease;
+      }
+
+      .back-home-btn:hover {
+        background: transparent !important;
+        border-color: transparent !important;
+        transform: translateY(-3px) scale(1.08) !important;
+        filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.85)) !important;
+        box-shadow: none !important;
+      }
+
+      .nav-home-icon {
+        width: 42px;
+        height: 42px;
+        object-fit: contain;
+        display: block;
+        border-radius: 50%;
+      }
+
+      .score-display {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: rgba(0, 180, 216, 0.2);
+        padding: 10px 20px;
+        border-radius: 30px;
+        border: 2px solid;
+        animation: scoreGlow 2s ease-in-out infinite alternate;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      @keyframes scoreGlow {
+        from {
+          box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+          border-color: rgba(0, 255, 255, 0.6);
         }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3a 50%, #2d1b69 100%);
-            color: #ffffff;
-            overflow-x: hidden;
-            line-height: 1.6;
+        to {
+          box-shadow: 0 0 25px rgba(0, 255, 255, 0.7);
+          border-color: #00ffff;
+        }
+      }
+
+      .progress-container {
+        width: 80px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(45deg, #00ffff, #0077b6);
+        border-radius: 2px;
+        transition: width 0.6s ease;
+        width: 0%;
+      }
+
+      .hero {
+        margin-top: 120px;
+        padding: 60px 20px 40px;
+        text-align: center;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(0, 180, 216, 0.15) 0%,
+          transparent 70%
+        );
+      }
+
+      .hero h1 {
+        font-size: 3.5rem;
+        margin-bottom: 20px;
+        background: linear-gradient(45deg, #00ffff, #48cae4, #90e0ef);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: titlePulse 4s ease-in-out infinite;
+      }
+
+      @keyframes titlePulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      .hero p {
+        font-size: 1.5rem;
+        color: #48cae4;
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+
+      .hero .video-heading {
+        margin: 0 0 18px;
+        color: #48cae4;
+        font-size: 1.6rem;
+        font-weight: 700;
+      }
+
+      .content-wrapper {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        padding: 40px 20px;
+        max-width: 1600px;
+        margin: 0 auto;
+        min-height: calc(100vh - 300px);
+      }
+
+      .study-section,
+      .quiz-section {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 20px;
+        padding: 40px;
+        border: 2px solid rgba(0, 255, 255, 0.25);
+        backdrop-filter: blur(10px);
+        overflow-y: auto;
+        max-height: calc(100vh - 250px);
+      }
+
+      .study-section::-webkit-scrollbar,
+      .quiz-section::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .study-section::-webkit-scrollbar-thumb {
+        background: linear-gradient(45deg, #00ffff, #0077b6);
+        border-radius: 4px;
+      }
+
+      .quiz-section::-webkit-scrollbar-thumb {
+        background: linear-gradient(45deg, #48cae4, #00b4d8);
+        border-radius: 4px;
+      }
+
+      .quiz-section {
+        border-color: rgba(72, 202, 228, 0.35);
+      }
+
+      .content-column {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .content-column .study-section,
+      .content-column .quiz-section {
+        flex: 1;
+      }
+
+      .section-title {
+        font-size: 2.2rem;
+        color: #00ffff;
+        margin: 0 auto 20px auto;
+        text-align: center;
+        width: 100%;
+        display: block;
+        text-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+      }
+
+      .section-title.quiz-title {
+        color: #48cae4;
+        text-shadow: 0 0 15px rgba(72, 202, 228, 0.5);
+      }
+
+      .video-container {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        margin-bottom: 30px;
+        border-radius: 15px;
+        overflow: hidden;
+        border: 2px solid rgba(0, 255, 255, 0.3);
+        background: #000;
+      }
+
+      .video-container video,
+      .video-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 15px;
+        border: none;
+      }
+
+      .claim-video-btn {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 12px 25px;
+        background: linear-gradient(45deg, #00b4d8, #0077b6);
+        border: 2px solid rgba(0, 255, 255, 0.4);
+        border-radius: 25px;
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 180, 216, 0.4);
+      }
+
+      .claim-video-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 255, 255, 0.6);
+        border-color: #00ffff;
+      }
+
+      .chapter-badge {
+        display: inline-block;
+        background: rgba(0, 255, 255, 0.15);
+        color: #00ffff;
+        padding: 2px 8px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        margin-right: 6px;
+        border: 1px solid rgba(0, 255, 255, 0.4);
+      }
+
+      .marks-display {
+        margin: 20px 0;
+        text-align: center;
+      }
+
+      .marks-badge {
+        display: inline-block;
+        background: linear-gradient(45deg, #00b4d8, #0077b6);
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-weight: 600;
+        margin: 5px;
+        font-size: 0.9rem;
+        border: 1px solid rgba(0, 255, 255, 0.4);
+      }
+
+      .learning-points {
+        margin-top: 25px;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid rgba(0, 255, 255, 0.2);
+      }
+
+      .learning-points h3 {
+        color: #00ffff;
+        font-size: 1.4rem;
+        margin-bottom: 12px;
+        font-weight: 600;
+      }
+
+      .learning-points ul {
+        margin-left: 18px;
+      }
+
+      .learning-points li {
+        margin-bottom: 8px;
+        color: #e2e8f0;
+        line-height: 1.5;
+      }
+
+      .quiz-container {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+      }
+
+      .quiz-button {
+        display: block;
+        width: 100%;
+        padding: 15px 25px;
+        margin: 12px 0;
+        background: rgba(0, 180, 216, 0.15);
+        border: 2px solid rgba(0, 255, 255, 0.3);
+        border-radius: 12px;
+        color: #ffffff;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: left;
+      }
+
+      .quiz-button:hover:not(:disabled) {
+        background: rgba(0, 255, 255, 0.3);
+        border-color: #00ffff;
+        transform: translateX(10px);
+        box-shadow: 0 4px 15px rgba(0, 255, 255, 0.3);
+      }
+
+      .name-input-section {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        border: 2px solid rgba(0, 255, 255, 0.3);
+        text-align: center;
+      }
+
+      .name-input-section p {
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+        color: #90e0ef;
+      }
+
+      .name-input-section input {
+        padding: 12px 20px;
+        border-radius: 25px;
+        border: 2px solid rgba(0, 255, 255, 0.4);
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        font-size: 1rem;
+        width: 100%;
+        outline: none;
+      }
+
+      .name-input-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .name-input-grid input {
+        margin-bottom: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin-right: 0 !important;
+      }
+
+      .name-input-section input:focus {
+        border-color: #00ffff;
+        box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+      }
+      .start-button {
+        background: linear-gradient(45deg, #00b4d8, #0077b6);
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 180, 216, 0.4);
+        padding: 15px 35px;
+        border: none;
+        border-radius: 25px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.3s ease;
+      }
+
+      .start-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 255, 255, 0.6);
+      }
+
+      .start-button:disabled,
+      .claim-video-btn:disabled {
+        background: #4a5568;
+        border-color: #718096;
+        color: #cbd5e0;
+        cursor: not-allowed;
+        opacity: 0.65;
+        box-shadow: none;
+      }
+
+      .start-button:disabled:hover,
+      .claim-video-btn:disabled:hover {
+        transform: none;
+        box-shadow: none;
+      }
+
+      .user-name-display {
+        background: rgba(0, 255, 255, 0.1);
+        padding: 10px 20px;
+        border-radius: 20px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(0, 255, 255, 0.3);
+        display: inline-block;
+      }
+
+      .user-name-display p {
+        font-size: 1rem;
+        color: #00ffff;
+        margin: 0;
+      }
+
+      #quiz-question {
+        font-size: 1.3rem;
+        margin-bottom: 20px;
+        line-height: 1.5;
+        color: #ffffff;
+      }
+
+      @keyframes slideInNotification {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
         }
 
-        .header {
-            background: rgba(0, 0, 0, 0.4);
-            backdrop-filter: blur(15px);
-            padding: 20px 0;
-            position: fixed;
-            width: 100%;
-            top: 0;
-            z-index: 1000;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+        to {
+          transform: translateX(0);
+          opacity: 1;
         }
+      }
 
-        .header-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 10px;
-        }
-
-        .nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .logo {
-            font-size: 2rem;
-            font-weight: bold;
-            background: linear-gradient(45deg, #00ffff, #00b4d8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            white-space: nowrap;
-            text-decoration: none;
-        }
-
-        .logo a {
-            text-decoration: none;
-            background: linear-gradient(45deg, #00ffff, #00b4d8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .hamburger {
-            display: none;
-            flex-direction: column;
-            cursor: pointer;
-            padding: 10px;
-            z-index: 1001;
-            position: relative;
-        }
-
-        .hamburger span {
-            width: 30px;
-            height: 3px;
-            background: linear-gradient(45deg, #00ffff, #00b4d8);
-            margin: 4px 0;
-            border-radius: 3px;
-            transition: all 0.3s ease;
-        }
-
-        .hamburger.active span:nth-child(1) {
-            transform: rotate(45deg) translate(8px, 8px);
-        }
-
-        .hamburger.active span:nth-child(2) {
-            opacity: 0;
-        }
-
-        .hamburger.active span:nth-child(3) {
-            transform: rotate(-45deg) translate(8px, -8px);
-        }
-
-        .weeks-buttons {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-            flex-shrink: 0;
-        }
-
-        .week-button {
-            padding: 10px 20px;
-            background: linear-gradient(45deg, rgba(0, 255, 255, 0.15), rgba(0, 180, 216, 0.2));
-            backdrop-filter: blur(15px);
-            border-radius: 30px;
-            border: 2px solid rgba(0, 255, 255, 0.4);
-            transition: all 0.4s ease;
-            cursor: pointer;
-            text-decoration: none;
-            color: #ffffff;
-            font-weight: 600;
-            font-size: 1rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        .week-button:hover:not(.locked) {
-            background: linear-gradient(45deg, rgba(0, 255, 255, 0.35), rgba(0, 180, 216, 0.35));
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(0, 255, 255, 0.4);
-        }
-
-        .week-button.active {
-            background: linear-gradient(45deg, #00b4d8, #0077b6);
-            border-color: #00ffff;
-            box-shadow: 0 8px 30px rgba(0, 255, 255, 0.5);
-        }
-
-        .week-button.locked {
-            background: rgba(100, 100, 100, 0.3);
-            border: 2px solid rgba(150, 150, 150, 0.4);
-            cursor: not-allowed;
-            opacity: 0.6;
-        }
-
-        .back-home-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 !important;
-            width: 44px;
-            height: 44px;
-            min-width: 44px;
-            border-radius: 50% !important;
-            background: transparent !important;
-            border: none !important;
-            box-shadow: none !important;
-            backdrop-filter: none !important;
-            cursor: pointer;
-            text-decoration: none;
-            flex-shrink: 0;
-            transition: transform 0.3s ease, filter 0.3s ease;
-        }
-
-        .back-home-btn:hover {
-            background: transparent !important;
-            border-color: transparent !important;
-            transform: translateY(-3px) scale(1.08) !important;
-            filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.85)) !important;
-            box-shadow: none !important;
-        }
-
-        .nav-home-icon {
-            width: 42px;
-            height: 42px;
-            object-fit: contain;
-            display: block;
-            border-radius: 50%;
-        }
-
-        .score-display {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            background: rgba(0, 180, 216, 0.2);
-            padding: 10px 20px;
-            border-radius: 30px;
-            border: 2px solid;
-            animation: scoreGlow 2s ease-in-out infinite alternate;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        @keyframes scoreGlow {
-            from {
-                box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
-                border-color: rgba(0, 255, 255, 0.6);
-            }
-
-            to {
-                box-shadow: 0 0 25px rgba(0, 255, 255, 0.7);
-                border-color: #00ffff;
-            }
-        }
-
-        .progress-container {
-            width: 80px;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 2px;
-            overflow: hidden;
-        }
-
-        .progress-bar {
-            height: 100%;
-            background: linear-gradient(45deg, #00ffff, #0077b6);
-            border-radius: 2px;
-            transition: width 0.6s ease;
-            width: 0%;
-        }
-
-        .hero {
-            margin-top: 120px;
-            padding: 60px 20px 40px;
-            text-align: center;
-            background: radial-gradient(ellipse at center, rgba(0, 180, 216, 0.15) 0%, transparent 70%);
-        }
-
-        .hero h1 {
-            font-size: 3.5rem;
-            margin-bottom: 20px;
-            background: linear-gradient(45deg, #00ffff, #48cae4, #90e0ef);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            animation: titlePulse 4s ease-in-out infinite;
-        }
-
-        @keyframes titlePulse {
-            0%, 100% {
-                transform: scale(1);
-            }
-            50% {
-                transform: scale(1.05);
-            }
-        }
-
-        .hero p {
-            font-size: 1.5rem;
-            color: #48cae4;
-            font-weight: 600;
-            margin-bottom: 12px;
-        }
-
-        .hero .video-heading {
-            margin: 0 0 18px;
-            color: #48cae4;
-            font-size: 1.6rem;
-            font-weight: 700;
-        }
-
+      @media (max-width: 1024px) {
         .content-wrapper {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            padding: 40px 20px;
-            max-width: 1600px;
-            margin: 0 auto;
-            min-height: calc(100vh - 300px);
+          grid-template-columns: 1fr;
+          gap: 20px;
         }
 
         .study-section,
         .quiz-section {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 20px;
-            padding: 40px;
-            border: 2px solid rgba(0, 255, 255, 0.25);
-            backdrop-filter: blur(10px);
-            overflow-y: auto;
-            max-height: calc(100vh - 250px);
+          max-height: none;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .hamburger {
+          display: flex;
         }
 
-        .study-section::-webkit-scrollbar,
-        .quiz-section::-webkit-scrollbar {
-            width: 8px;
+        .weeks-buttons {
+          display: none;
+          position: fixed;
+          top: 80px;
+          left: 0;
+          width: 100%;
+          background: rgba(0, 0, 0, 0.95);
+          backdrop-filter: blur(20px);
+          flex-direction: column;
+          padding: 20px;
+          gap: 15px;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+          border-bottom: 1px solid rgba(0, 255, 255, 0.3);
         }
 
-        .study-section::-webkit-scrollbar-thumb {
-            background: linear-gradient(45deg, #00ffff, #0077b6);
-            border-radius: 4px;
+        .weeks-buttons.active {
+          display: flex;
         }
 
-        .quiz-section::-webkit-scrollbar-thumb {
-            background: linear-gradient(45deg, #48cae4, #00b4d8);
-            border-radius: 4px;
+        .week-button {
+          width: 100%;
+          justify-content: center;
         }
 
-        .quiz-section {
-            border-color: rgba(72, 202, 228, 0.35);
+        .weeks-buttons .back-home-btn {
+          width: 44px !important;
+          height: 44px !important;
+          margin: 0 auto;
         }
 
-        .content-column {
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-        }
-
-        .content-column .study-section,
-        .content-column .quiz-section {
-            flex: 1;
-        }
-
-        .section-title {
-            font-size: 2.2rem;
-            color: #00ffff;
-            margin: 0 auto 20px auto;
-            text-align: center;
-            width: 100%;
-            display: block;
-            text-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
-        }
-
-        .section-title.quiz-title {
-            color: #48cae4;
-            text-shadow: 0 0 15px rgba(72, 202, 228, 0.5);
-        }
-
-        .video-container {
-            position: relative;
-            width: 100%;
-            padding-bottom: 56.25%;
-            margin-bottom: 30px;
-            border-radius: 15px;
-            overflow: hidden;
-            border: 2px solid rgba(0, 255, 255, 0.3);
-            background: #000;
-        }
-
-        .video-container video,
-        .video-container iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border-radius: 15px;
-            border: none;
-        }
-
-        .claim-video-btn {
-            display: inline-block;
-            margin-top: 15px;
-            padding: 12px 25px;
-            background: linear-gradient(45deg, #00b4d8, #0077b6);
-            border: 2px solid rgba(0, 255, 255, 0.4);
-            border-radius: 25px;
-            color: #ffffff;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.4);
-        }
-
-        .claim-video-btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 255, 255, 0.6);
-            border-color: #00ffff;
-        }
-
-        .chapter-badge {
-            display: inline-block;
-            background: rgba(0, 255, 255, 0.15);
-            color: #00ffff;
-            padding: 2px 8px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            margin-right: 6px;
-            border: 1px solid rgba(0, 255, 255, 0.4);
-        }
-
-        .marks-display {
-            margin: 20px 0;
-            text-align: center;
-        }
-
-        .marks-badge {
-            display: inline-block;
-            background: linear-gradient(45deg, #00b4d8, #0077b6);
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-weight: 600;
-            margin: 5px;
-            font-size: 0.9rem;
-            border: 1px solid rgba(0, 255, 255, 0.4);
-        }
-
-        .learning-points {
-            margin-top: 25px;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 20px;
-            border-radius: 12px;
-            border: 1px solid rgba(0, 255, 255, 0.2);
-        }
-
-        .learning-points h3 {
-            color: #00ffff;
-            font-size: 1.4rem;
-            margin-bottom: 12px;
-            font-weight: 600;
-        }
-
-        .learning-points ul {
-            margin-left: 18px;
-        }
-
-        .learning-points li {
-            margin-bottom: 8px;
-            color: #e2e8f0;
-            line-height: 1.5;
-        }
-
-        .quiz-container {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-        }
-
-        .quiz-button {
-            display: block;
-            width: 100%;
-            padding: 15px 25px;
-            margin: 12px 0;
-            background: rgba(0, 180, 216, 0.15);
-            border: 2px solid rgba(0, 255, 255, 0.3);
-            border-radius: 12px;
-            color: #ffffff;
-            font-size: 1.1rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-align: left;
-        }
-
-        .quiz-button:hover:not(:disabled) {
-            background: rgba(0, 255, 255, 0.3);
-            border-color: #00ffff;
-            transform: translateX(10px);
-            box-shadow: 0 4px 15px rgba(0, 255, 255, 0.3);
-        }
-
-        .quiz-button:disabled {
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-
-        .name-input-section {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 25px;
-            border-radius: 15px;
-            margin-bottom: 25px;
-            border: 2px solid rgba(0, 255, 255, 0.3);
-            text-align: center;
-        }
-
-        .name-input-section p {
-            font-size: 1.1rem;
-            margin-bottom: 15px;
-            color: #90e0ef;
+        .hero h1 {
+          font-size: 2.2rem;
         }
 
         .name-input-section input {
-            padding: 12px 20px;
-            border-radius: 25px;
-            border: 2px solid rgba(0, 255, 255, 0.4);
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            font-size: 1rem;
-            width: 100%;
-            outline: none;
+          width: 100%;
+          margin-right: 0;
+          margin-bottom: 10px;
         }
 
-        .name-input-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
+        .score-display {
+          font-size: 0.85rem;
+          padding: 6px 12px;
         }
+      }
 
-        .name-input-grid input {
-            margin-bottom: 0 !important;
-            width: 100% !important;
-            max-width: none !important;
-            margin-right: 0 !important;
+      @media (max-width: 1350px) and (min-width: 969px) {
+        .weeks-buttons {
+          gap: 8px;
         }
-
-        .name-input-section input:focus {
-            border-color: #00ffff;
-            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        .week-button {
+          padding: 8px 14px;
+          font-size: 0.88rem;
+          white-space: nowrap;
         }
-
-        .start-button {
-            padding: 12px 25px;
-            background: linear-gradient(45deg, #00b4d8, #0077b6);
-            border: none;
-            border-radius: 25px;
-            color: white;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.4);
+        .score-display {
+          padding: 8px 12px;
+          font-size: 0.85rem;
+          gap: 8px;
+          white-space: nowrap;
         }
-
-        .start-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 255, 255, 0.6);
+        .logo {
+          font-size: 1.5rem;
         }
-
-        .user-name-display {
-            background: rgba(0, 255, 255, 0.1);
-            padding: 10px 20px;
-            border-radius: 20px;
-            margin-bottom: 20px;
-            border: 1px solid rgba(0, 255, 255, 0.3);
-            display: inline-block;
-        }
-
-        .user-name-display p {
-            font-size: 1rem;
-            color: #00ffff;
-            margin: 0;
-        }
-
-        #quiz-question {
-            font-size: 1.3rem;
-            margin-bottom: 20px;
-            line-height: 1.5;
-            color: #ffffff;
-        }
-
-        /* Modal Styles */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 2000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(10px);
-        }
-
-        .modal-content {
-            background: linear-gradient(135deg, #0f0f23 0%, #2d1b69 100%);
-            margin: 10% auto;
-            padding: 40px;
-            border: 2px solid #00ffff;
-            border-radius: 20px;
-            width: 90%;
-            max-width: 600px;
-            text-align: center;
-            box-shadow: 0 0 50px rgba(0, 255, 255, 0.5);
-            position: relative;
-            animation: modalSlideIn 0.5s ease-out;
-        }
-
-        @keyframes modalSlideIn {
-            from {
-                transform: translateY(-100px);
-                opacity: 0;
-            }
-
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-
-        .close {
-            position: absolute;
-            right: 20px;
-            top: 15px;
-            color: #aaa;
-            font-size: 28px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: color 0.3s ease;
-        }
-
-        .close:hover {
-            color: #00ffff;
-        }
-
-        @keyframes slideInNotification {
-            from {
-                transform: translateX(100%);
-                opacity: 0;
-            }
-
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        @media (max-width: 1024px) {
-            .content-wrapper {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-
-            .study-section,
-            .quiz-section {
-                max-height: none;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .hamburger {
-                display: flex;
-            }
-
-            .weeks-buttons {
-                display: none;
-                position: fixed;
-                top: 80px;
-                left: 0;
-                width: 100%;
-                background: rgba(0, 0, 0, 0.95);
-                backdrop-filter: blur(20px);
-                flex-direction: column;
-                padding: 20px;
-                gap: 15px;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-                border-bottom: 1px solid rgba(0, 255, 255, 0.3);
-            }
-
-            .weeks-buttons.active {
-                display: flex;
-            }
-
-            .week-button {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .weeks-buttons .back-home-btn {
-                width: 44px !important;
-                height: 44px !important;
-                margin: 0 auto;
-            }
-
-            .hero h1 {
-                font-size: 2.2rem;
-            }
-
-            .name-input-section input {
-                width: 100%;
-                margin-right: 0;
-                margin-bottom: 10px;
-            }
-
-            .score-display {
-                font-size: 0.85rem;
-                padding: 6px 12px;
-            }
-        }
-
-        @media (max-width: 1350px) and (min-width: 969px) {
-            .weeks-buttons {
-                gap: 8px;
-            }
-            .week-button {
-                padding: 8px 14px;
-                font-size: 0.88rem;
-                white-space: nowrap;
-            }
-            .score-display {
-                padding: 8px 12px;
-                font-size: 0.85rem;
-                gap: 8px;
-                white-space: nowrap;
-            }
-            .logo {
-                font-size: 1.5rem;
-            }
-        }
-
-        .quiz-button.selected {
-            outline: 3px solid #facc15;
-            outline-offset: 2px;
-            filter: brightness(1.18);
-            transform: translateX(5px);
-        }
-        .quiz-next-button {
-            align-self: flex-end;
-            min-width: 130px;
-            padding: 12px 24px;
-            border: 0;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #22c55e, #0891b2);
-            color: #fff;
-            font: inherit;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .quiz-next-button:disabled { opacity: .5; cursor: not-allowed; }
+      }
     </style>
-</head>
+  </head>
 
-<body>
+  <body>
     <!-- Header -->
     <header class="header">
-        <div class="header-container">
-            <div class="nav">
-                <div class="logo">
-                    <a href="index.html" style="display:flex;align-items:center;text-decoration:none;"><img src="ogdcl-logo.png" alt="OGDCL" style="height:34px;margin-right:10px;object-fit:contain;"><span style="color:#fff;">Cybersecurity Shield</span></a>
-                </div>
+      <div class="header-container">
+        <div class="nav">
+          <div class="logo">
+            <a
+              href="index.html"
+              style="display: flex; align-items: center; text-decoration: none"
+              ><img
+                src="ogdcl-logo.png"
+                alt="OGDCL"
+                style="height: 34px; margin-right: 10px; object-fit: contain"
+              /><span style="color: #fff">Cybersecurity Shield</span></a
+            >
+          </div>
 
-                <div class="hamburger" id="hamburger">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
+          <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
 
-                <div class="weeks-buttons" id="navMenu">
-                    <a href="index.html" class="week-button back-home-btn" title="Home" aria-label="Home">
-                        <img src="home-icon.png" alt="Home" class="nav-home-icon">
-                    </a>
-                    <a href="mfa-week.html" class="week-button">Activity 1</a>
-                    <a href="social-engineering-week.html" class="week-button">Activity 2</a>
-                    <a href="phishing-week.html" class="week-button">Activity 3</a>
-                    <a href="privacy-week.html" class="week-button active">Activity 4</a>
-                    
-                </div>
+          <div class="weeks-buttons" id="navMenu">
+            <a
+              href="index.html"
+              class="week-button back-home-btn"
+              title="Home"
+              aria-label="Home"
+            >
+              <img src="home-icon.png" alt="Home" class="nav-home-icon" />
+            </a>
+            <a href="mfa-week.html" class="week-button">Activity 1</a>
+            <a href="social-engineering-week.html" class="week-button"
+              >Activity 2</a
+            >
+            <a href="phishing-week.html" class="week-button">Activity 3</a>
+            <a href="privacy-week.html" class="week-button active"
+              >Activity 4</a
+            >
+          </div>
 
-                <div class="score-display">
-                    Score: <span id="userScore">0</span>/150
-                    <div class="progress-container">
-                        <div class="progress-bar" id="scoreProgressBar"></div>
-                    </div>
-                </div>
+          <div class="score-display">
+            Score: <span id="userScore">0</span>/150
+            <div class="progress-container">
+              <div class="progress-bar" id="scoreProgressBar"></div>
             </div>
+          </div>
         </div>
+      </div>
     </header>
 
     <!-- Hero Section -->
-    <section id="sharedActivityVideoSection" style="display:none; margin-top:115px; padding:20px 20px 24px; text-align:center; background:radial-gradient(circle at center, rgba(0,255,255,.08), rgba(10,15,30,.96));">
-        <div style="max-width:900px; margin:0 auto;">
-            <div id="sharedActivityVideoTitle" role="heading" aria-level="2" style="display:block!important; visibility:visible!important; opacity:1!important; position:relative; z-index:1; color:#00ffff!important; font-size:clamp(1.5rem,3vw,2.2rem); font-weight:700; line-height:1.25; margin:0 0 10px;">Activity Video Briefing</div>
-            <p id="sharedActivityVideoSubtitle" style="max-width:720px; margin:0 auto 24px; color:rgba(255,255,255,.85); font-size:1.05rem; line-height:1.55;">Watch this shared cybersecurity briefing before starting the activities.</p>
-            <div id="sharedActivityVideoContainer" style="max-width:880px; margin:0 auto; border-radius:18px; overflow:hidden; box-shadow:0 15px 50px rgba(0,0,0,.5); border:2px solid rgba(0,255,255,.3); background:#000;"></div>
+    <section
+      id="sharedActivityVideoSection"
+      style="
+        display: none;
+        margin-top: 95px;
+        padding: 10px 10px 14px;
+        text-align: center;
+        background: radial-gradient(
+          circle at center,
+          rgba(0, 255, 255, 0.08),
+          rgba(10, 15, 30, 0.96)
+        );
+      "
+    >
+      <div style="max-width: 800px; margin: 0 auto">
+        <div
+          id="sharedActivityVideoTitle"
+          role="heading"
+          aria-level="2"
+          style="
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            position: relative;
+            z-index: 1;
+            color: #00ffff !important;
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            font-weight: 700;
+            line-height: 1.25;
+            margin: 0 0 10px;
+          "
+        >
+          Activity Video Briefing
         </div>
+        <p
+          id="sharedActivityVideoSubtitle"
+          style="
+            max-width: 620px;
+            margin: 0 auto 24px;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.05rem;
+            line-height: 1.55;
+          "
+        >
+          Watch this shared cybersecurity briefing before starting the
+          activities.
+        </p>
+        <div
+          id="sharedActivityVideoContainer"
+          style="
+            max-width: 750px;
+            margin: 0 auto;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            background: #000;
+          "
+        ></div>
+      </div>
     </section>
 
     <section class="hero">
-        <h1>Activity 4: Data Privacy</h1>
-        <p>Safeguard Sensitive Information, Master PII Standards & Defend OGDCL Assets</p>
-        <h2 class="video-heading">Training Video</h2>
+      <h1>Activity 4: Data Privacy</h1>
+      <p>
+        Safeguard Sensitive Information, Master PII Standards & Defend OGDCL
+        Assets
+      </p>
+      <h2 class="video-heading">Training Video</h2>
     </section>
 
     <!-- Content Section -->
     <div class="content-wrapper">
-        <!-- Study Section (Left Column) -->
-        <div class="content-column">
-            <h2 class="section-title">Watch Video</h2>
-            <div class="study-section">
-                <div class="video-container">
-                    <iframe id="trainingVideoIframe" src="" title="Data Privacy &amp; Cybersecurity Training Video"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-                </div>
+      <!-- Study Section (Left Column) -->
+      <div class="content-column">
+        <h2 class="section-title">Watch Video</h2>
+        <div class="study-section">
+          <div class="video-container">
+            <iframe
+              id="trainingVideoIframe"
+              src=""
+              title="Data Privacy &amp; Cybersecurity Training Video"
+              allow="
+                accelerometer;
+                autoplay;
+                clipboard-write;
+                encrypted-media;
+                gyroscope;
+                picture-in-picture;
+                web-share;
+              "
+              allowfullscreen
+            ></iframe>
+          </div>
 
-                <!-- Video Player -->
-                <!-- Marks Display -->
-                <div class="marks-display">
-                    <span class="marks-badge">Video: 50 marks</span>
-                    <span class="marks-badge">Quiz: 100 marks</span>
-                    <span class="marks-badge">Total: 150 marks</span>
-                    <div style="margin-top: 10px;">
-                        <button id="claimVideoBtn" onclick="awardVideoMarks()" class="claim-video-btn">
-                            🎁 Finished Watching? Claim 50 Video Marks
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Learning Points -->
-                <div class="learning-points">
-                    <h3>Video Key Topics & Privacy Rules</h3>
-                    <ul style="list-style: none; margin-left: 0;">
-                        <li style="margin-bottom: 12px;"><span class="chapter-badge">Data Tracking</span><strong>Digital Footprint:</strong> Websites, cookies, and mobile apps constantly track and aggregate personal habits and location history.</li>
-                        <li style="margin-bottom: 12px;"><span class="chapter-badge">PII Protection</span><strong>Personally Identifiable Information:</strong> Keep CNIC, financial, medical, and corporate confidential data encrypted and confidential.</li>
-                        <li style="margin-bottom: 12px;"><span class="chapter-badge">Public Wi-Fi</span><strong>Network Encryption:</strong> Public Wi-Fi networks in airports and cafes expose unencrypted traffic; always use an authenticated VPN.</li>
-                        <li style="margin-bottom: 12px;"><span class="chapter-badge">Data Defense</span><strong>MFA & Clean Desk:</strong> Enable multi-factor authentication, use strong unique passwords, and lock workstations (Win + L) whenever unattended.</li>
-                        <li style="margin-bottom: 12px;"><span class="chapter-badge">Least Privilege</span><strong>Need-to-Know Access:</strong> Limit app permissions and grant users only the minimum access necessary for their specific job duties.</li>
-                    </ul>
-                </div>
+          <!-- Video Player -->
+          <!-- Marks Display -->
+          <div class="marks-display">
+            <span class="marks-badge">Video: 50 marks</span>
+            <span class="marks-badge">Quiz: 100 marks</span>
+            <span class="marks-badge">Total: 150 marks</span>
+            <div style="margin-top: 10px">
+              <button
+                id="claimVideoBtn"
+                class="claim-video-btn"
+                disabled
+              >
+                ⏳ Watch the Video to Unlock the Quiz
+              </button>
             </div>
+          </div>
+
+          <!-- Learning Points -->
+          <div class="learning-points">
+            <h3>Video Key Topics & Privacy Rules</h3>
+            <ul style="list-style: none; margin-left: 0">
+              <li style="margin-bottom: 12px">
+                <span class="chapter-badge">Data Tracking</span
+                ><strong>Digital Footprint:</strong> Websites, cookies, and
+                mobile apps constantly track and aggregate personal habits and
+                location history.
+              </li>
+              <li style="margin-bottom: 12px">
+                <span class="chapter-badge">PII Protection</span
+                ><strong>Personally Identifiable Information:</strong> Keep
+                CNIC, financial, medical, and corporate confidential data
+                encrypted and confidential.
+              </li>
+              <li style="margin-bottom: 12px">
+                <span class="chapter-badge">Public Wi-Fi</span
+                ><strong>Network Encryption:</strong> Public Wi-Fi networks in
+                airports and cafes expose unencrypted traffic; always use an
+                authenticated VPN.
+              </li>
+              <li style="margin-bottom: 12px">
+                <span class="chapter-badge">Data Defense</span
+                ><strong>MFA & Clean Desk:</strong> Enable multi-factor
+                authentication, use strong unique passwords, and lock
+                workstations (Win + L) whenever unattended.
+              </li>
+              <li style="margin-bottom: 12px">
+                <span class="chapter-badge">Least Privilege</span
+                ><strong>Need-to-Know Access:</strong> Limit app permissions and
+                grant users only the minimum access necessary for their specific
+                job duties.
+              </li>
+            </ul>
+          </div>
         </div>
+      </div>
 
-        <!-- Quiz Section (Right Column) -->
-        <div class="content-column">
-            <h2 class="section-title quiz-title">Quiz</h2>
-            <div class="quiz-section">
-                <!-- Name Input Section -->
-                <div id="name-input-section" class="name-input-section">
-                    <p>Enter your details to begin the assessment.</p>
-                    <div class="name-input-grid">
-                        <input type="text" id="userNameStart" placeholder="Full Name *" required />
-                    </div>
-                    <button onclick="startQuiz()" class="start-button">Start Quiz</button>
-                </div>
-
-                <!-- Quiz Content (Hidden initially) -->
-                <div id="quiz-content" style="display: none;">
-                    <div class="user-name-display">
-                        <p>
-                            <strong>Name:</strong> <span id="displayUserName"></span>
-                        </p>
-                    </div>
-                    <p id="quiz-question"></p>
-                    <div id="quiz-options"></div>
-                    <div id="quiz-result"></div>
-                </div>
+      <!-- Quiz Section (Right Column) -->
+      <div class="content-column">
+        <h2 class="section-title quiz-title">Quiz</h2>
+        <div class="quiz-section">
+          <!-- Name Input Section -->
+          <div id="name-input-section" class="name-input-section">
+            <p>Enter your details to begin the assessment.</p>
+            <div class="name-input-grid">
+              <input
+                type="text"
+                id="userNameStart"
+                placeholder="Full Name *"
+                required
+              />
             </div>
-        </div>
-    </div>
+            <button id="startQuizBtn" onclick="startQuiz()" class="start-button" disabled>
+              🔒 Watch the video to start quiz
+            </button>
+          </div>
 
-    <!-- Video Completion Modal -->
-    <div id="videoModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeModal()">&times;</span>
-            <div style="font-size: 3rem; margin-bottom: 20px;">🛡️</div>
-            <h2 style="color: #00ffff; margin-bottom: 15px;">Congratulations!</h2>
-            <p style="font-size: 1.2rem; margin-bottom: 20px;">You have completed the Data Privacy training video!</p>
-            <div style="background: rgba(0, 180, 216, 0.2); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid rgba(0, 255, 255, 0.4);">
-                <p style="font-size: 1.5rem; color: #00ffff; font-weight: bold;">+50 Marks Awarded!</p>
+          <!-- Quiz Content (Hidden initially) -->
+          <div id="quiz-content" style="display: none">
+            <div class="user-name-display">
+              <p><strong>Name:</strong> <span id="displayUserName"></span></p>
             </div>
-            <p style="margin-bottom: 25px; color: #e2e8f0;">Now complete the quiz on the right to earn up to 100 additional marks and obtain your certificate!</p>
-            <button onclick="closeModal()" class="start-button" style="padding: 12px 30px; font-size: 1.1rem;">Continue to Quiz</button>
+            <p id="quiz-question"></p>
+            <div id="quiz-options"></div>
+            <div id="quiz-result"></div>
+          </div>
         </div>
+      </div>
     </div>
 
     <script>
-        // Scoring Configuration
-        const SCORING = {
-            video_completion: 50,
-            quiz_correct: 20,
-            max_score: 150
-        };
+      // Scoring Configuration
+      const SCORING = {
+        video_completion: 50,
+        quiz_correct: 20,
+        max_score: 150,
+      };
 
-        // Security Levels
-        const SECURITY_LEVELS = [
-            { min: 0, max: 49, name: "Privacy Novice", color: "#808080", icon: "🌱" },
-            { min: 50, max: 89, name: "Data Protector", color: "#3498db", icon: "🛡️" },
-            { min: 90, max: 129, name: "Compliance Champion", color: "#00b4d8", icon: "⭐" },
-            { min: 130, max: 150, name: "Data Privacy Guardian", color: "#00ffff", icon: "👑" }
+      // Security Levels
+      const SECURITY_LEVELS = [
+            { name: 'Beginner', threshold: 0, color: '#ff6b6b', icon: '🔓', bgColor: 'rgba(255, 107, 107, 0.2)' },
+            { name: 'Aware', threshold: 30, color: '#ffd93d', icon: '⚠️', bgColor: 'rgba(255, 217, 61, 0.2)' },
+            { name: 'Cautious', threshold: 60, color: '#6bcf7f', icon: '🛡️', bgColor: 'rgba(107, 207, 127, 0.2)' },
+            { name: 'Secure', threshold: 90, color: '#ba55d3', icon: '🔐', bgColor: 'rgba(186, 85, 211, 0.2)' },
+            { name: 'Expert', threshold: 120, color: '#45b7d1', icon: '👑', bgColor: 'rgba(69, 183, 209, 0.2)' },
+            { name: 'Guardian', threshold: 150, color: '#ff00ff', icon: '🚀', bgColor: 'rgba(255, 0, 255, 0.2)' }
         ];
+      
+      // State Variables
+      let userScore = 0;
+      let videoWatched = false;
+      let currentQuizIndex = 0;
+      let correctAnswers = 0;
+      let totalQuestions = 0;
+      let quizAnswerSubmitted = false;
+      let currentUserName = '';
+      let currentUserEmail = '';
+      let currentEmployeeId = '';
+      let currentDepartment = '';
+      let currentDesignation = '';
+      let securityLevelAchieved = 'Privacy Novice';
 
-        // State Variables
-        let userScore = 0;
-        let videoWatched = false;
-        let currentQuizIndex = 0;
-        let correctAnswers = 0;
-        let totalQuestions = 0;
-        let currentUserName = '';
-        let currentUserEmail = '';
-        let currentEmployeeId = '';
-        let currentDepartment = '';
-        let currentDesignation = '';
-        let securityLevelAchieved = "Privacy Novice";
+      // Quiz Questions Data (5 Questions = 100 Marks)
+      window.quizQuestions = [
+        {
+          question:
+            'You are preparing a presentation for senior management and plan to include Employee’s Technical & Financial Information, CNIC numbers and contact details because they make the report more informative and productive.',
+          options: [
+            'Include all details for completeness.',
+            'Include only information necessary for the business purpose and mask sensitive data where possible.',
+            'Share the presentation only verbally.',
+            'Add a confidentiality footer and include all data.',
+          ],
+          correct: 1,
+          explanation:
+            'Include only information necessary for the business purpose and mask sensitive data where possible. Data minimization and protecting personal information such as CNIC numbers are essential.',
+        },
+        {
+          question:
+            'While visiting a gas processing plant, you notice a contractor connecting an engineering laptop directly to the OT network. The contractor claims it was used at another site earlier that day for maintenance activities.',
+          options: [
+            'Ensure the device follows OT onboarding, verification and approval procedures before connection.',
+            'Allow the connection because the contractor is authorized.',
+            'Permit access if the laptop has antivirus installed.',
+            'Allow temporary access and disconnect it afterward.',
+          ],
+          correct: 0,
+          explanation:
+            'Ensure the device follows OT onboarding, verification and approval procedures before connection to prevent introducing threats into critical operational networks.',
+        },
+        {
+          question:
+            'At midnight, you receive a WhatsApp message from a Field Manager stating that he is unable to access an OT monitoring system. He explains that a production issue is escalating and requests your VPN credentials so that operations are not disrupted.',
+          options: [
+            'Provide your VPN credentials because maintaining operational continuity is a business priority.',
+            'Share a temporary password and request that it be changed immediately after the issue is resolved.',
+            'Escalate the issue to the Service Desk and authorize them to share your credentials with the Field Manager for emergency use.',
+            'Verify the request through authorized communication channels and follow established access management procedures.',
+          ],
+          correct: 3,
+          explanation:
+            'Never share individual VPN credentials or passwords. Always verify requests through official authorized channels and follow established access management procedures.',
+        },
+        {
+          question:
+            'An employee uses a public AI tool to summarize a contract and uploads the complete agreement containing confidential commercial information.',
+          options: [
+            'Acceptable because the intent was productivity.',
+            'Acceptable if the employee does not share the output.',
+            'Potentially a privacy and confidentiality violation if the AI platform is not approved.',
+            'Acceptable because AI tools automatically protect all uploaded data.',
+          ],
+          correct: 2,
+          explanation:
+            'Uploading confidential commercial contracts to unapproved public AI tools exposes proprietary corporate data and may constitute a serious privacy and confidentiality violation.',
+        },
+        {
+          question:
+            'A cybersecurity policy is preventing an urgent business activity from being completed on time. Senior management is under pressure, operational deadlines are approaching, and bypassing the control would save significant time and effort. There is no evidence of an active cyber threat.',
+          options: [
+            'Temporarily bypass the control because the business impact outweighs the security risk.',
+            "Follow the organization's approved exception and risk management process before any control is modified or bypassed.",
+            'Bypass the control after receiving verbal approval from management.',
+            'Disable the control and restore it once the activity is completed.',
+          ],
+          correct: 1,
+          explanation:
+            "Security controls must never be bypassed informally. Any modification or exemption must follow the organization's approved exception and risk management process.",
+        },
+      ];
+      let quizQuestions = window.quizQuestions;
 
-        // Quiz Questions Data (5 Questions = 100 Marks)
-        window.quizQuestions = [
-            {
-                question: "You are preparing a presentation for senior management and plan to include Employee’s Technical & Financial Information, CNIC numbers and contact details because they make the report more informative and productive.",
-                options: [
-                    "Include all details for completeness.",
-                    "Include only information necessary for the business purpose and mask sensitive data where possible.",
-                    "Share the presentation only verbally.",
-                    "Add a confidentiality footer and include all data."
-                ],
-                correct: 1,
-                explanation: "Include only information necessary for the business purpose and mask sensitive data where possible. Data minimization and protecting personal information such as CNIC numbers are essential."
-            },
-            {
-                question: "While visiting a gas processing plant, you notice a contractor connecting an engineering laptop directly to the OT network. The contractor claims it was used at another site earlier that day for maintenance activities.",
-                options: [
-                    "Ensure the device follows OT onboarding, verification and approval procedures before connection.",
-                    "Allow the connection because the contractor is authorized.",
-                    "Permit access if the laptop has antivirus installed.",
-                    "Allow temporary access and disconnect it afterward."
-                ],
-                correct: 0,
-                explanation: "Ensure the device follows OT onboarding, verification and approval procedures before connection to prevent introducing threats into critical operational networks."
-            },
-            {
-                question: "At midnight, you receive a WhatsApp message from a Field Manager stating that he is unable to access an OT monitoring system. He explains that a production issue is escalating and requests your VPN credentials so that operations are not disrupted.",
-                options: [
-                    "Provide your VPN credentials because maintaining operational continuity is a business priority.",
-                    "Share a temporary password and request that it be changed immediately after the issue is resolved.",
-                    "Escalate the issue to the Service Desk and authorize them to share your credentials with the Field Manager for emergency use.",
-                    "Verify the request through authorized communication channels and follow established access management procedures."
-                ],
-                correct: 3,
-                explanation: "Never share individual VPN credentials or passwords. Always verify requests through official authorized channels and follow established access management procedures."
-            },
-            {
-                question: "An employee uses a public AI tool to summarize a contract and uploads the complete agreement containing confidential commercial information.",
-                options: [
-                    "Acceptable because the intent was productivity.",
-                    "Acceptable if the employee does not share the output.",
-                    "Potentially a privacy and confidentiality violation if the AI platform is not approved.",
-                    "Acceptable because AI tools automatically protect all uploaded data."
-                ],
-                correct: 2,
-                explanation: "Uploading confidential commercial contracts to unapproved public AI tools exposes proprietary corporate data and may constitute a serious privacy and confidentiality violation."
-            },
-            {
-                question: "A cybersecurity policy is preventing an urgent business activity from being completed on time. Senior management is under pressure, operational deadlines are approaching, and bypassing the control would save significant time and effort. There is no evidence of an active cyber threat.",
-                options: [
-                    "Temporarily bypass the control because the business impact outweighs the security risk.",
-                    "Follow the organization's approved exception and risk management process before any control is modified or bypassed.",
-                    "Bypass the control after receiving verbal approval from management.",
-                    "Disable the control and restore it once the activity is completed."
-                ],
-                correct: 1,
-                explanation: "Security controls must never be bypassed informally. Any modification or exemption must follow the organization's approved exception and risk management process."
-            }
-        ];
-        let quizQuestions = window.quizQuestions;
-
-        window.applyDynamicQuizQuestions = function(newMcqs) {
-            if (Array.isArray(newMcqs) && newMcqs.length > 0) {
-                const pool = newMcqs.length > 5 ? [...newMcqs].sort(() => 0.5 - Math.random()).slice(0, 5) : newMcqs;
-                quizQuestions.splice(0, quizQuestions.length, ...pool);
-            }
-        };
-
-        // Mobile Menu Toggle
-        const hamburger = document.getElementById('hamburger');
-        const navMenu = document.getElementById('navMenu');
-
-        if (hamburger && navMenu) {
-            hamburger.addEventListener('click', () => {
-                hamburger.classList.toggle('active');
-                navMenu.classList.toggle('active');
-            });
-
-            document.querySelectorAll('.week-button').forEach(button => {
-                button.addEventListener('click', () => {
-                    hamburger.classList.remove('active');
-                    navMenu.classList.remove('active');
-                });
-            });
+      window.applyDynamicQuizQuestions = function (newMcqs) {
+        if (Array.isArray(newMcqs) && newMcqs.length > 0) {
+          const pool =
+            newMcqs.length > 5
+              ? [...newMcqs].sort(() => 0.5 - Math.random()).slice(0, 5)
+              : newMcqs;
+          quizQuestions.splice(0, quizQuestions.length, ...pool);
         }
+      };
 
-        // YouTube IFrame API & Video Completion Handler
-        let ytPlayer;
-        function onYouTubeIframeAPIReady() {
-            try {
-                ytPlayer = new YT.Player('trainingVideoIframe', {
-                    events: {
-                        'onStateChange': onPlayerStateChange
-                    }
-                });
-            } catch (e) {
-                console.log('YouTube API ready event handled');
-            }
-        }
+      // Mobile Menu Toggle
+      const hamburger = document.getElementById('hamburger');
+      const navMenu = document.getElementById('navMenu');
 
-        function onPlayerStateChange(event) {
-            // YT.PlayerState.ENDED is 0
-            if (event.data === 0) {
-                awardVideoMarks();
-            }
-        }
-
-        function awardVideoMarks() {
-            if (!videoWatched) {
-                videoWatched = true;
-                updateScore(SCORING.video_completion);
-                showVideoCompletionModal();
-                showNotification('Video Complete! +50 marks awarded!', 'success');
-
-                const claimBtn = document.getElementById('claimVideoBtn');
-                if (claimBtn) {
-                    claimBtn.disabled = true;
-                    claimBtn.innerHTML = '✅ 50 Video Marks Claimed';
-                    claimBtn.style.background = 'linear-gradient(45deg, #2ec4b6, #20bf6b)';
-                    claimBtn.style.borderColor = '#2ec4b6';
-                    claimBtn.style.cursor = 'default';
-                }
-
-                if (currentUserName) {
-                    saveToDatabase();
-                }
-
-                if (typeof gtag !== 'undefined') {
-                    gtag('event', 'video_complete', {
-                        'event_category': 'engagement',
-                        'event_label': 'Activity 4 Video Completed',
-                        'value': SCORING.video_completion
-                    });
-                }
-            } else {
-                showNotification('You have already claimed the 50 video marks!', 'info');
-            }
-        }
-
-        // Initialize Page
-        document.addEventListener('DOMContentLoaded', () => {
-            updateScoreVisual();
-
-            const savedName = localStorage.getItem('ogdcl_user_name');
-            if (savedName && document.getElementById('userNameStart')) document.getElementById('userNameStart').value = savedName;
+      if (hamburger && navMenu) {
+        hamburger.addEventListener('click', () => {
+          hamburger.classList.toggle('active');
+          navMenu.classList.toggle('active');
         });
 
-        // Modal Functions
-        function showVideoCompletionModal() {
-            const modal = document.getElementById('videoModal');
-            if (modal) {
-                modal.style.display = 'block';
-            }
+        document.querySelectorAll('.week-button').forEach((button) => {
+          button.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navMenu.classList.remove('active');
+          });
+        });
+      }
+
+      // YouTube IFrame API & Video Completion Handler
+      let ytPlayer;
+      let ytPlayerIframe;
+      function initializeYouTubePlayer() {
+        const iframe = document.getElementById('trainingVideoIframe');
+        if (
+          !window.YT ||
+          !window.YT.Player ||
+          !iframe ||
+          iframe === ytPlayerIframe
+        ) {
+          return;
         }
 
-        function closeModal() {
-            const modal = document.getElementById('videoModal');
-            if (modal) {
-                modal.style.display = 'none';
-            }
+        ytPlayerIframe = iframe;
+        ytPlayer = new window.YT.Player(iframe.id, {
+          events: {
+            onStateChange: onPlayerStateChange,
+          },
+        });
+      }
+
+      function onYouTubeIframeAPIReady() {
+        initializeYouTubePlayer();
+      }
+
+      const videoContainer = document.querySelector('.video-container');
+      if (videoContainer) {
+        new MutationObserver(initializeYouTubePlayer).observe(videoContainer, {
+          childList: true,
+          subtree: true,
+        });
+      }
+
+      function onPlayerStateChange(event) {
+        // YT.PlayerState.ENDED is 0
+        if (event.data === 0) {
+          awardVideoMarks(true);
+        }
+      }
+
+      function awardVideoMarks(youtubeVideoEnded = false) {
+        const video = document.getElementById('trainingVideo');
+        if (!youtubeVideoEnded && (!video || !video.ended)) {
+          showNotification(
+            'Please complete the training video before continuing.',
+            'warning',
+          );
+          return;
         }
 
-        window.onclick = function (event) {
-            const modal = document.getElementById('videoModal');
-            if (event.target === modal) {
-                modal.style.display = 'none';
-            }
-        };
+        if (!videoWatched) {
+          videoWatched = true;
+          updateScore(SCORING.video_completion);
+          setQuizAvailability();
+          showNotification('Video Complete! You earned 50 marks!', 'success');
+          celebrateVideoCompletion();
 
-        // Start Quiz Function
-        function startQuiz() {
-            const nameInput = document.getElementById('userNameStart');
-            const name = nameInput ? nameInput.value.trim() : '';
+          const claimBtn = document.getElementById('claimVideoBtn');
+          if (claimBtn) {
+            claimBtn.disabled = true;
+            claimBtn.innerHTML = '✅ 50 Video Marks Claimed';
+            claimBtn.style.background =
+              'linear-gradient(45deg, #2ec4b6, #20bf6b)';
+            claimBtn.style.borderColor = '#2ec4b6';
+            claimBtn.style.cursor = 'default';
+          }
 
-            if (!name || name.length < 2) {
-                showNotification('Please enter a valid full name!', 'warning');
-                nameInput?.focus();
-                return;
-            }
-            currentUserName = name;
+          if (currentUserName) {
+            saveToDatabase();
+          }
 
-            try {
-                localStorage.setItem('ogdcl_user_name', name);
-            } catch (e) {}
+          if (typeof gtag !== 'undefined') {
+            gtag('event', 'video_complete', {
+              event_category: 'engagement',
+              event_label: 'Activity 4 Video Completed',
+              value: SCORING.video_completion,
+            });
+          }
+        } else {
+          showNotification(
+            'You have already claimed the 50 video marks!',
+            'info',
+          );
+        }
+      }
 
-            currentQuizIndex = 0;
-            totalQuestions = 0;
-            correctAnswers = 0;
-
-            document.getElementById('name-input-section').style.display = 'none';
-            document.getElementById('quiz-content').style.display = 'block';
-            document.getElementById('displayUserName').textContent = currentUserName;
-
-            showNewQuizQuestion();
-            showNotification(`Welcome ${name}! Each question is worth 20 marks!`, 'success');
-
-            if (typeof gtag !== 'undefined') {
-                gtag('event', 'quiz_start', {
-                    'event_category': 'engagement',
-                    'event_label': 'Activity 4 Quiz Started',
-                    'user_name': name
-                });
-            }
+      function setQuizAvailability() {
+        const startButton = document.getElementById('startQuizBtn');
+        if (startButton) {
+          startButton.disabled = !videoWatched;
+          startButton.textContent = videoWatched
+            ? 'Start Quiz'
+            : '🔒 Watch the video to start quiz';
         }
 
-        // Update Score and UI
-        function updateScore(points) {
-            userScore = Math.min(userScore + points, SCORING.max_score);
-            document.getElementById('userScore').textContent = userScore;
+        const claimButton = document.getElementById('claimVideoBtn');
+        if (claimButton && videoWatched) {
+          claimButton.disabled = true;
+          claimButton.textContent = '✅ 50 Video Marks Claimed';
+          claimButton.style.background =
+            'linear-gradient(45deg, #2ec4b6, #20bf6b)';
+          claimButton.style.borderColor = '#2ec4b6';
+          claimButton.style.cursor = 'default';
+        }
+      }
 
-            const previousLevel = securityLevelAchieved;
-            const newLevel = getCurrentSecurityLevel();
+      // Initialize Page
+      document.addEventListener('DOMContentLoaded', () => {
+        updateScoreVisual();
+        setQuizAvailability();
 
-            if (newLevel.name !== previousLevel) {
-                securityLevelAchieved = newLevel.name;
-                showLevelUpNotification(newLevel);
-            }
+        const savedName = localStorage.getItem('ogdcl_user_name');
+        if (savedName && document.getElementById('userNameStart'))
+          document.getElementById('userNameStart').value = savedName;
+      });
 
-            updateScoreVisual();
-            updateProgressBar();
+      function celebrateVideoCompletion() {
+        const celebration = document.createElement('div');
+        celebration.style.cssText = `
+          position: fixed;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          background: linear-gradient(45deg, rgba(0, 180, 216, 0.96), rgba(0, 119, 182, 0.96));
+          color: white;
+          padding: 40px 50px;
+          border-radius: 25px;
+          z-index: 20000;
+          text-align: center;
+          box-shadow: 0 25px 80px rgba(0, 0, 0, 0.7);
+          backdrop-filter: blur(20px);
+          border: 3px solid #00ffff;
+          animation: modalAppear 0.5s ease-out;
+          max-width: 450px;
+          width: calc(100% - 32px);
+        `;
+        celebration.innerHTML = `
+          <div style="font-size: 5rem; margin-bottom: 20px;">🎓</div>
+          <h2 style="margin-bottom: 15px; font-size: 2rem;">Training Complete!</h2>
+          <div style="background: rgba(255, 255, 255, 0.2); padding: 15px; border-radius: 15px; margin: 20px 0;">
+            <p style="font-size: 1.8rem; font-weight: bold; margin: 0;">+50 Marks</p>
+          </div>
+          <p style="font-size: 0.95rem; opacity: 0.9;">Now take the quiz to earn 100 more marks!</p>
+          <button onclick="this.parentElement.remove()" style="background: rgba(255, 255, 255, 0.2); border: 2px solid rgba(255, 255, 255, 0.4); color: white; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-weight: 600; margin-top: 15px;">
+            Continue
+          </button>
+        `;
+
+        document.body.appendChild(celebration);
+        setTimeout(() => {
+          if (document.body.contains(celebration)) {
+            celebration.remove();
+          }
+        }, 8000);
+      }
+
+      // Start Quiz Function
+      function startQuiz() {
+        if (!videoWatched) {
+          showNotification(
+            'Please complete the training video before starting the quiz.',
+            'warning',
+          );
+          return;
         }
 
-        // Get Current Security Level
-        function getCurrentSecurityLevel() {
-            for (let i = SECURITY_LEVELS.length - 1; i >= 0; i--) {
-                if (userScore >= SECURITY_LEVELS[i].min) {
-                    return SECURITY_LEVELS[i];
-                }
-            }
-            return SECURITY_LEVELS[0];
+        const nameInput = document.getElementById('userNameStart');
+        const name = nameInput ? nameInput.value.trim() : '';
+
+        if (!name || name.length < 2) {
+          showNotification('Please enter a valid full name!', 'warning');
+          nameInput?.focus();
+          return;
+        }
+        currentUserName = name;
+
+        try {
+          localStorage.setItem('ogdcl_user_name', name);
+        } catch (e) {}
+
+        currentQuizIndex = 0;
+        totalQuestions = 0;
+        correctAnswers = 0;
+        quizAnswerSubmitted = false;
+
+        document.getElementById('name-input-section').style.display = 'none';
+        document.getElementById('quiz-content').style.display = 'block';
+        document.getElementById('displayUserName').textContent =
+          currentUserName;
+
+        showNewQuizQuestion();
+        showNotification(
+          `Welcome ${name}! Each question is worth 20 marks!`,
+          'success',
+        );
+
+        if (typeof gtag !== 'undefined') {
+          gtag('event', 'quiz_start', {
+            event_category: 'engagement',
+            event_label: 'Activity 4 Quiz Started',
+            user_name: name,
+          });
+        }
+      }
+
+      // Update Score and UI
+      function updateScore(points) {
+        userScore = Math.min(userScore + points, SCORING.max_score);
+        document.getElementById('userScore').textContent = userScore;
+
+        const previousLevel = securityLevelAchieved;
+        const newLevel = getCurrentSecurityLevel();
+
+        if (newLevel.name !== previousLevel) {
+          securityLevelAchieved = newLevel.name;
+          showLevelUpNotification(newLevel);
         }
 
-        // Update Score Visual Styling
-        function updateScoreVisual() {
-            const currentLevel = getCurrentSecurityLevel();
-            const scoreDisplay = document.querySelector('.score-display');
-            if (scoreDisplay) {
-                scoreDisplay.style.borderColor = currentLevel.color;
-            }
+        updateScoreVisual();
+        updateProgressBar();
+      }
+
+      // Get Current Security Level
+      function getCurrentSecurityLevel() {
+        for (let i = SECURITY_LEVELS.length - 1; i >= 0; i--) {
+          if (userScore >= SECURITY_LEVELS[i].min) {
+            return SECURITY_LEVELS[i];
+          }
         }
+        return SECURITY_LEVELS[0];
+      }
 
-        // Update Header Progress Bar
-        function updateProgressBar() {
-            const percentage = Math.min((userScore / SCORING.max_score) * 100, 100);
-            const progressBar = document.getElementById('scoreProgressBar');
-            if (progressBar) {
-                progressBar.style.width = `${percentage}%`;
-            }
+      // Update Score Visual Styling
+      function updateScoreVisual() {
+        const currentLevel = getCurrentSecurityLevel();
+        const scoreDisplay = document.querySelector('.score-display');
+        if (scoreDisplay) {
+          scoreDisplay.style.borderColor = currentLevel.color;
         }
+      }
 
-        // Save Results to Database via /api/save-username
-        async function saveToDatabase() {
-            const accuracy = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
-            const level = getCurrentSecurityLevel().name;
-            const quizMarks = correctAnswers * SCORING.quiz_correct;
-            const videoMarks = videoWatched ? SCORING.video_completion : 0;
-            const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-            const nameToSave = currentUserName || localStorage.getItem('ogdcl_user_name') || 'Participant';
-            const empIdToSave = currentEmployeeId || localStorage.getItem('ogdcl_emp_id') || '';
-            const deptToSave = currentDepartment || localStorage.getItem('ogdcl_dept') || '';
-            const desigToSave = currentDesignation || localStorage.getItem('ogdcl_desig') || '';
-
-            try {
-                const response = await fetch('/api/save-username', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        userName: nameToSave,
-                        email: currentUserEmail || localStorage.getItem('ogdcl_user_email') || '',
-                        score: userScore,
-                        level: level,
-                        accuracy: accuracy,
-                        videoCompleted: videoWatched,
-                        videoMarks: videoMarks,
-                        quizMarks: quizMarks,
-                        correctAnswers: correctAnswers,
-                        totalQuestions: totalQuestions,
-                        activity: 'Activity 4: Data Privacy',
-                        date: currentDate,
-                        deviceId: (typeof window.getDeviceId === 'function' ? window.getDeviceId() : (localStorage.getItem('ogdcl_device_id') || '')),
-                        certificateClaimed: (typeof window.checkCertificateClaimedLocal === 'function' ? window.checkCertificateClaimedLocal('Activity 4: Data Privacy') : false)
-                    })
-                });
-
-                const data = await response.json();
-                if (response.ok && data.success) {
-                    if (data.data?.certificateId) localStorage.setItem('ogdcl_certificate_id', data.data.certificateId);
-                    console.log('Progress saved successfully to database');
-                    showNotification('Results saved to database!', 'success');
-                } else {
-                    console.warn('Failed to save progress to database:', data);
-                }
-            } catch (err) {
-                console.error('Error saving progress:', err);
-            }
+      // Update Header Progress Bar
+      function updateProgressBar() {
+        const percentage = Math.min((userScore / SCORING.max_score) * 100, 100);
+        const progressBar = document.getElementById('scoreProgressBar');
+        if (progressBar) {
+          progressBar.style.width = `${percentage}%`;
         }
+      }
 
-        // Show Level Up Notification
-        function showLevelUpNotification(level) {
+      // Save Results to Database via /api/save-username
+      async function saveToDatabase() {
+        const accuracy =
+          totalQuestions > 0
+            ? Math.round((correctAnswers / totalQuestions) * 100)
+            : 0;
+        const level = getCurrentSecurityLevel().name;
+        const quizMarks = correctAnswers * SCORING.quiz_correct;
+        const videoMarks = videoWatched ? SCORING.video_completion : 0;
+        const currentDate = new Date().toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        });
+        const nameToSave =
+          currentUserName ||
+          localStorage.getItem('ogdcl_user_name') ||
+          'Participant';
+        const empIdToSave =
+          currentEmployeeId || localStorage.getItem('ogdcl_emp_id') || '';
+        const deptToSave =
+          currentDepartment || localStorage.getItem('ogdcl_dept') || '';
+        const desigToSave =
+          currentDesignation || localStorage.getItem('ogdcl_desig') || '';
+
+        try {
+          const response = await fetch('/api/save-username', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              userName: nameToSave,
+              email:
+                currentUserEmail ||
+                localStorage.getItem('ogdcl_user_email') ||
+                '',
+              score: userScore,
+              level: level,
+              accuracy: accuracy,
+              videoCompleted: videoWatched,
+              videoMarks: videoMarks,
+              quizMarks: quizMarks,
+              correctAnswers: correctAnswers,
+              totalQuestions: totalQuestions,
+              activity: 'Activity 4: Data Privacy',
+              date: currentDate,
+              deviceId:
+                typeof window.getDeviceId === 'function'
+                  ? window.getDeviceId()
+                  : localStorage.getItem('ogdcl_device_id') || '',
+              certificateClaimed:
+                typeof window.checkCertificateClaimedLocal === 'function'
+                  ? window.checkCertificateClaimedLocal(
+                      'Activity 4: Data Privacy',
+                    )
+                  : false,
+            }),
+          });
+
+          const data = await response.json();
+          if (response.ok && data.success) {
+            if (data.data?.certificateId)
+              localStorage.setItem(
+                'ogdcl_certificate_id',
+                data.data.certificateId,
+              );
+            console.log('Progress saved successfully to database');
+            showNotification('Results saved to database!', 'success');
+          } else {
+            console.warn('Failed to save progress to database:', data);
+          }
+        } catch (err) {
+          console.error('Error saving progress:', err);
+        }
+      }
+
+      // Show Level Up Notification
+        function showLevelUpNotification(oldLevel, newLevel) {
             const notification = document.createElement('div');
             notification.style.cssText = `
                 position: fixed;
-                top: 100px;
-                right: 30px;
-                background: linear-gradient(135deg, ${level.color}, #000);
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: linear-gradient(45deg, ${newLevel.color}, ${newLevel.color}aa);
                 color: white;
-                padding: 20px 30px;
-                border-radius: 20px;
-                z-index: 15000;
-                animation: slideInNotification 0.5s ease-out;
-                box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-                border: 2px solid ${level.color};
+                padding: 40px 50px;
+                border-radius: 25px;
+                z-index: 20000;
                 text-align: center;
+                box-shadow: 0 25px 80px rgba(0,0,0,0.6);
+                backdrop-filter: blur(20px);
+                border: 3px solid ${newLevel.color};
+                animation: levelUpAnimation 1s ease-out;
+                max-width: 450px;
             `;
 
             notification.innerHTML = `
-                <div style="font-size: 2.5rem; margin-bottom: 8px;">${level.icon}</div>
-                <h3 style="margin: 0; font-size: 1.2rem; color: #fff;">LEVEL UP!</h3>
-                <p style="margin: 5px 0 0; font-weight: bold; color: ${level.color};">${level.name}</p>
+                <div style="font-size: 5rem; margin-bottom: 20px;">${newLevel.icon}</div>
+                <h2 style="margin-bottom: 15px; font-size: 2.5rem;">LEVEL UP!</h2>
+                <p style="margin-bottom: 10px; font-size: 1.2rem;">You've reached</p>
+                <p style="margin-bottom: 20px; font-size: 1.8rem; font-weight: bold;">${newLevel.name} Level</p>
+                <p style="font-size: 1rem; opacity: 0.9; margin-bottom: 25px;">Total Score: ${userScore}/150 marks</p>
+                <button onclick="this.parentElement.remove()" 
+                        style="background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.4); color: white; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-weight: 600;">
+                    Continue Learning
+                </button>
             `;
 
             document.body.appendChild(notification);
+
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'level_up', {
+                    'event_category': 'achievement',
+                    'event_label': newLevel.name,
+                    'value': userScore
+                });
+            }
 
             setTimeout(() => {
                 if (document.body.contains(notification)) {
                     notification.remove();
                 }
-            }, 5000);
+            }, 10000);
         }
 
         // Show Notification
         function showNotification(message, type = 'info') {
             const colors = {
-                info: 'linear-gradient(45deg, #00b4d8, #0077b6)',
-                success: 'linear-gradient(45deg, #2ec4b6, #20bf6b)',
-                warning: 'linear-gradient(45deg, #e67e22, #f39c12)',
-                error: 'linear-gradient(45deg, #e74c3c, #c0392b)'
+                info: 'linear-gradient(45deg, #ba55d3, #9370db)',
+                success: 'linear-gradient(45deg, #96ceb4, #4ecdc4)',
+                warning: 'linear-gradient(45deg, #ffeaa7, #fab1a0)',
+                error: 'linear-gradient(45deg, #ff6b6b, #ee5a52)'
             };
 
             const notification = document.createElement('div');
@@ -1231,10 +1450,10 @@
                 right: 30px;
                 background: ${colors[type]};
                 color: white;
-                padding: 18px 25px;
-                border-radius: 15px;
+                padding: 20px 30px;
+                border-radius: 20px;
                 z-index: 15000;
-                animation: slideInNotification 0.5s ease-out;
+                animation: slideInNotification 0.7s ease-out;
                 box-shadow: 0 10px 30px rgba(0,0,0,0.4);
                 max-width: 380px;
                 font-weight: 500;
@@ -1259,25 +1478,37 @@
                 }
             }, 5000);
         }
+ // Handle Quiz Answer
+      function handleQuizAnswer(isCorrect) {
+        if (quizAnswerSubmitted) return;
+        quizAnswerSubmitted = true;
+        document
+          .querySelectorAll('#quiz-options .quiz-button')
+          .forEach((button) => {
+            button.disabled = true;
+          });
 
-        // Handle Quiz Answer
-        function handleQuizAnswer(isCorrect) {
-            totalQuestions++;
-            const resultDiv = document.getElementById('quiz-result');
-            let bonusPoints = 0;
+        totalQuestions++;
+        const resultDiv = document.getElementById('quiz-result');
+        let bonusPoints = 0;
 
-            if (isCorrect) {
-                correctAnswers++;
-                bonusPoints = SCORING.quiz_correct;
-                updateScore(bonusPoints);
-            }
+        if (isCorrect) {
+          correctAnswers++;
+          bonusPoints = SCORING.quiz_correct;
+          updateScore(bonusPoints);
+        }
 
-            const accuracy = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
-            const currentQuestion = quizQuestions[currentQuizIndex] || {};
-            const explanation = currentQuestion.explanation || 'Review the data protection rules to safeguard sensitive information.';
+        const accuracy =
+          totalQuestions > 0
+            ? Math.round((correctAnswers / totalQuestions) * 100)
+            : 0;
+        const currentQuestion = quizQuestions[currentQuizIndex] || {};
+        const explanation =
+          currentQuestion.explanation ||
+          'Review the data protection rules to safeguard sensitive information.';
 
-            if (isCorrect) {
-                resultDiv.innerHTML = `
+        if (isCorrect) {
+          resultDiv.innerHTML = `
                     <div style="color: #4ecdc4; margin-top: 25px; padding: 20px; background: rgba(78, 205, 196, 0.15); border-radius: 15px; border: 2px solid rgba(78, 205, 196, 0.4);">
                         <div style="font-size: 2rem; margin-bottom: 10px;">✅ +${bonusPoints} marks!</div>
                         <h4 style="margin-bottom: 10px; font-size: 1.2rem;">Correct! Outstanding privacy vigilance!</h4>
@@ -1287,9 +1518,9 @@
                         </div>
                     </div>
                 `;
-                showNotification(`Correct! +${bonusPoints} marks earned!`, 'success');
-            } else {
-                resultDiv.innerHTML = `
+          showNotification(`Correct! +${bonusPoints} marks earned!`, 'success');
+        } else {
+          resultDiv.innerHTML = `
                     <div style="color: #ffd166; margin-top: 25px; padding: 20px; background: rgba(255, 209, 102, 0.15); border-radius: 15px; border: 2px solid rgba(255, 209, 102, 0.4);">
                         <div style="font-size: 2rem; margin-bottom: 10px;">📚 Keep learning!</div>
                         <h4 style="margin-bottom: 10px; font-size: 1.2rem;">Not quite right!</h4>
@@ -1299,93 +1530,94 @@
                         </div>
                     </div>
                 `;
-                showNotification('Review the privacy explanation and keep going!', 'warning');
-            }
-
-            if (typeof gtag !== 'undefined') {
-                gtag('event', 'quiz_answer', {
-                    'event_category': 'engagement',
-                    'event_label': isCorrect ? 'Correct' : 'Incorrect',
-                    'value': isCorrect ? bonusPoints : 0
-                });
-            }
-
-            if (totalQuestions >= quizQuestions.length) {
-                setTimeout(() => {
-                    showQuizCompletion();
-                }, 2500);
-            } else {
-                currentQuizIndex++;
-                setTimeout(showNewQuizQuestion, 3000);
-            }
+          showNotification(
+            'Review the privacy explanation and keep going!',
+            'warning',
+          );
         }
 
-        // Show New Question
-        function showNewQuizQuestion() {
-            if (currentQuizIndex >= quizQuestions.length) {
-                showQuizCompletion();
-                return;
-            }
-
-            const quiz = quizQuestions[currentQuizIndex];
-            document.getElementById('quiz-question').innerHTML = `<strong>Question ${currentQuizIndex + 1}/${quizQuestions.length}:</strong><br>${quiz.question}`;
-
-            const optionsDiv = document.getElementById('quiz-options');
-            optionsDiv.innerHTML = '';
-
-            let selectedAnswerIndex = null;
-            quiz.options.forEach((option, index) => {
-                const answerButton = document.createElement('button');
-                answerButton.className = 'quiz-button';
-                answerButton.textContent = option;
-                answerButton.setAttribute('aria-pressed', 'false');
-                answerButton.onclick = () => {
-                    if (typeof questionAnswered !== 'undefined' && questionAnswered) return;
-                    selectedAnswerIndex = index;
-                    optionsDiv.querySelectorAll('.quiz-button').forEach((button, answerIndex) => {
-                        button.classList.toggle('selected', answerIndex === index);
-                        button.setAttribute('aria-pressed', answerIndex === index ? 'true' : 'false');
-                    });
-                    nextButton.disabled = false;
-                };
-                optionsDiv.appendChild(answerButton);
-            });
-
-            const nextButton = document.createElement('button');
-            nextButton.type = 'button';
-            nextButton.className = 'quiz-next-button';
-            nextButton.textContent = 'Next';
-            nextButton.disabled = true;
-            nextButton.onclick = () => {
-                if (selectedAnswerIndex === null || nextButton.disabled) return;
-                nextButton.disabled = true;
-                optionsDiv.querySelectorAll('.quiz-button').forEach(button => button.disabled = true);
-                handleQuizAnswer(selectedAnswerIndex === quiz.correct, quiz.options[selectedAnswerIndex]);
-            };
-            optionsDiv.appendChild(nextButton);
-
-            document.getElementById('quiz-result').innerHTML = '';
+        if (typeof gtag !== 'undefined') {
+          gtag('event', 'quiz_answer', {
+            event_category: 'engagement',
+            event_label: isCorrect ? 'Correct' : 'Incorrect',
+            value: isCorrect ? bonusPoints : 0,
+          });
         }
 
-        // Show Quiz Completion & Certificate Showcase
-        async function showQuizCompletion() {
-            const quizSection = document.querySelector('.quiz-section');
-            const accuracy = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
-            const currentLevel = getCurrentSecurityLevel();
-            const quizMarks = correctAnswers * SCORING.quiz_correct;
-            const videoMarks = videoWatched ? SCORING.video_completion : 0;
-            const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-            const displayName = currentUserName || localStorage.getItem('ogdcl_user_name') || 'Valued Participant';
-            const userEmail = (currentUserEmail || localStorage.getItem('ogdcl_user_email') || '').trim().toLowerCase();
-            const activityName = 'Activity 4: Data Privacy';
+        if (totalQuestions >= quizQuestions.length) {
+          setTimeout(() => {
+            showQuizCompletion();
+          }, 2500);
+        } else {
+          currentQuizIndex++;
+          setTimeout(showNewQuizQuestion, 3000);
+        }
+      }
 
-            const alreadyGenerated = (typeof window.checkCertificateClaimed === 'function')
-                ? await window.checkCertificateClaimed(displayName, activityName)
-                : false;
+      // Show New Question
+      function showNewQuizQuestion() {
+        if (currentQuizIndex >= quizQuestions.length) {
+          showQuizCompletion();
+          return;
+        }
 
-            await saveToDatabase();
+        quizAnswerSubmitted = false;
+        const quiz = quizQuestions[currentQuizIndex];
+        document.getElementById('quiz-question').innerHTML =
+          `<strong>Question ${currentQuizIndex + 1}/${quizQuestions.length}:</strong><br>${quiz.question}`;
 
-            quizSection.innerHTML = `
+        const optionsDiv = document.getElementById('quiz-options');
+        optionsDiv.innerHTML = '';
+
+        quiz.options.forEach((option, index) => {
+          const button = document.createElement('button');
+          button.className = 'quiz-button';
+          button.textContent = option;
+          button.onclick = () => {
+            handleQuizAnswer(index === quiz.correct);
+          };
+          optionsDiv.appendChild(button);
+        });
+
+        document.getElementById('quiz-result').innerHTML = '';
+      }
+
+      // Show Quiz Completion & Certificate Showcase
+      async function showQuizCompletion() {
+        const quizSection = document.querySelector('.quiz-section');
+        const accuracy =
+          totalQuestions > 0
+            ? Math.round((correctAnswers / totalQuestions) * 100)
+            : 0;
+        const currentLevel = getCurrentSecurityLevel();
+        const quizMarks = correctAnswers * SCORING.quiz_correct;
+        const videoMarks = videoWatched ? SCORING.video_completion : 0;
+        const currentDate = new Date().toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        });
+        const displayName =
+          currentUserName ||
+          localStorage.getItem('ogdcl_user_name') ||
+          'Valued Participant';
+        const userEmail = (
+          currentUserEmail ||
+          localStorage.getItem('ogdcl_user_email') ||
+          ''
+        )
+          .trim()
+          .toLowerCase();
+        const activityName = 'Activity 4: Data Privacy';
+
+        await saveToDatabase();
+
+        const alreadyGenerated =
+          typeof window.checkCertificateClaimed === 'function'
+            ? await window.checkCertificateClaimed(displayName, activityName)
+            : false;
+
+        quizSection.innerHTML = `
                 <div style="text-align: center; padding: 25px 20px;">
                     <div style="font-size: 3.5rem; margin-bottom: 10px;">${currentLevel.icon}</div>
                     <h2 style="color: #00ffff; margin-bottom: 10px; font-size: 2.2rem;">Activity 4 Complete!</h2>
@@ -1404,7 +1636,7 @@
                                 <div style="font-size: 0.8rem; letter-spacing: 1px; color: #48cae4; font-weight: 700;">CYBERSECURITY DEPARTMENT</div>
                                 <div style="font-size: 0.72rem; color: #cbd5e0; letter-spacing: 0.8px;">ISLAMABAD, PAKISTAN</div>
                             </div>
-                            <img src="cyber-logo.png" alt="CyberShield" style="height: 44px; object-fit: contain;" onerror="this.src='cyber-logo.png'">
+                            <img src="cybershield.webp" alt="CyberShield" style="height: 44px; object-fit: contain;" onerror="this.src='cybershield-opt.png'">
                         </div>
 
                         <div style="border-top: 1px solid rgba(0,255,255,0.3); border-bottom: 1px solid rgba(0,255,255,0.3); padding: 12px 0; margin: 12px 0;">
@@ -1448,18 +1680,22 @@
                     <!-- Action Buttons -->
                     <div style="margin-top: 25px; display: flex; flex-direction: column; align-items: center; gap: 12px;">
                         <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;">
-                            ${alreadyGenerated ? `
+                            ${
+                              alreadyGenerated
+                                ? `
                                 <button id="genCertBtn" disabled
                                         style="background: #4a5568; color: #a0aec0; border: none; cursor: not-allowed; opacity: 0.65; box-shadow: none; padding: 14px 28px; border-radius: 30px; font-size: 1.1rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; pointer-events: none;"
                                         title="Certificate already generated for this activity on this device.">
                                     🔒 Certificate Already Generated
                                 </button>
-                            ` : `
+                            `
+                                : `
                                 <button id="genCertBtn" onclick="generateCertificate()"
                                         style="background: linear-gradient(45deg, #00b4d8, #0077b6); color: white; border: none; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 180, 216, 0.45); padding: 14px 28px; border-radius: 30px; font-size: 1.1rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;">
                                     📄 Download PDF Certificate
                                 </button>
-                            `}
+                            `
+                            }
                             <button onclick="resetQuiz()" 
                                     style="background: linear-gradient(45deg, #e74c3c, #c0392b); color: white; padding: 14px 28px; border: none; border-radius: 30px; font-size: 1.05rem; font-weight: 600; cursor: pointer;">
                                 🔄 Retake Quiz
@@ -1469,119 +1705,154 @@
                                 🏠 Back to Home
                             </a>
                         </div>
-                        ${alreadyGenerated ? `
+                        ${
+                          alreadyGenerated
+                            ? `
                             <p style="color: #ffd166; font-size: 0.85rem; margin: 0; font-weight: 500;">
                                 ⚠️ Certificate for this activity has already been generated on this device. Retaking the quiz is for practice only.
                             </p>
-                        ` : ''}
+                        `
+                            : ''
+                        }
                     </div>
                     
                     <p style="margin-top: 20px; color: #2ec4b6; font-size: 0.95rem; font-weight: 600;">✅ Your quiz marks and assessment data have been saved to Admin Database!</p>
                 </div>
             `;
 
-            if (typeof gtag !== 'undefined') {
-                gtag('event', 'quiz_complete', {
-                    'event_category': 'completion',
-                    'event_label': 'Activity 4 Quiz Completed',
-                    'value': userScore
-                });
-            }
+        if (typeof gtag !== 'undefined') {
+          gtag('event', 'quiz_complete', {
+            event_category: 'completion',
+            event_label: 'Activity 4 Quiz Completed',
+            value: userScore,
+          });
+        }
+      }
+
+      // Generate Certificate
+      async function generateCertificate() {
+        const userName = (
+          currentUserName ||
+          localStorage.getItem('ogdcl_user_name') ||
+          'Valued Participant'
+        ).trim();
+        const activityName = 'Activity 4: Data Privacy';
+
+        if (!userName) {
+          showNotification(
+            'Error: No user name found. Please enter your name.',
+            'error',
+          );
+          return;
         }
 
-        // Generate Certificate
-        async function generateCertificate() {
-            const userName = (currentUserName || localStorage.getItem('ogdcl_user_name') || 'Valued Participant').trim();
-            const activityName = 'Activity 4: Data Privacy';
-
-            if (!userName) {
-                showNotification('Error: No user name found. Please enter your name.', 'error');
-                return;
-            }
-
-            if (typeof window.checkCertificateClaimed === 'function' && (await window.checkCertificateClaimed(userName, activityName))) {
-                showNotification('You have already generated a certificate for this activity on this device.', 'warning');
-                const btn = document.getElementById('genCertBtn');
-                if (btn && window.disableCertButton) window.disableCertButton(btn);
-                return;
-            }
-
-            const accuracy = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
-            const currentLevel = getCurrentSecurityLevel();
-            const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-
-            showNotification('Generating PDF certificate...', 'info');
-
-            try {
-                if (typeof window.markCertificateClaimed !== 'function' ||
-                    !(await window.markCertificateClaimed(userName, activityName))) {
-                    showNotification('Could not securely confirm certificate eligibility. Please try again.', 'error');
-                    return;
-                }
-
-                if (typeof window.downloadOGDCLCertificate === 'function') {
-                    window.downloadOGDCLCertificate({
-                        userName: userName,
-                        score: userScore,
-                        accuracy: accuracy,
-                        level: currentLevel.name,
-                        activity: activityName,
-                        title: 'Competency in Data Privacy and Protection Program',
-                        date: currentDate
-                    });
-                }
-
-                const btn = document.getElementById('genCertBtn');
-                if (btn && window.disableCertButton) {
-                    window.disableCertButton(btn);
-                }
-
-                showNotification(`Certificate generated for ${userName}!`, 'success');
-
-                if (typeof gtag !== 'undefined') {
-                    gtag('event', 'certificate_generated', {
-                        'event_category': 'completion',
-                        'event_label': 'Activity 4 Certificate',
-                        'value': userScore
-                    });
-                }
-
-            } catch (error) {
-                console.error('Error generating PDF:', error);
-                showNotification('Error generating certificate. Please try again.', 'error');
-            }
+        if (
+          typeof window.checkCertificateClaimed === 'function' &&
+          (await window.checkCertificateClaimed(userName, activityName))
+        ) {
+          showNotification(
+            'You have already generated a certificate for this activity on this device.',
+            'warning',
+          );
+          const btn = document.getElementById('genCertBtn');
+          if (btn && window.disableCertButton) window.disableCertButton(btn);
+          return;
         }
 
-        // Reset Quiz
-        function resetQuiz() {
-            if (confirm('Are you sure you want to retake the quiz? This will reset your quiz score (video score will remain).')) {
-                const quizPointsToDeduct = correctAnswers * SCORING.quiz_correct;
-                userScore -= quizPointsToDeduct;
+        const accuracy =
+          totalQuestions > 0
+            ? Math.round((correctAnswers / totalQuestions) * 100)
+            : 0;
+        const currentLevel = getCurrentSecurityLevel();
+        const currentDate = new Date().toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        });
 
-                if (userScore < 0) userScore = 0;
+        showNotification('Generating PDF certificate...', 'info');
 
-                document.getElementById('userScore').textContent = userScore;
+        try {
+          if (
+            typeof window.markCertificateClaimed !== 'function' ||
+            !(await window.markCertificateClaimed(userName, activityName))
+          ) {
+            showNotification(
+              'Could not securely confirm certificate eligibility. Please try again.',
+              'error',
+            );
+            return;
+          }
 
-                currentQuizIndex = 0;
-                correctAnswers = 0;
-                totalQuestions = 0;
+          if (typeof window.downloadOGDCLCertificate === 'function') {
+            window.downloadOGDCLCertificate({
+              userName: userName,
+              score: userScore,
+              accuracy: accuracy,
+              level: currentLevel.name,
+              activity: activityName,
+              title: 'Competency in Data Privacy and Protection Program',
+              date: currentDate,
+            });
+          }
 
-                const newLevel = getCurrentSecurityLevel();
-                if (newLevel.name !== securityLevelAchieved) {
-                    securityLevelAchieved = newLevel.name;
-                    updateScoreVisual();
-                }
+          const btn = document.getElementById('genCertBtn');
+          if (btn && window.disableCertButton) {
+            window.disableCertButton(btn);
+          }
 
-                updateProgressBar();
+          showNotification(`Certificate generated for ${userName}!`, 'success');
 
-                const quizSection = document.querySelector('.quiz-section');
-                quizSection.innerHTML = `
+          if (typeof gtag !== 'undefined') {
+            gtag('event', 'certificate_generated', {
+              event_category: 'completion',
+              event_label: 'Activity 4 Certificate',
+              value: userScore,
+            });
+          }
+        } catch (error) {
+          console.error('Error generating PDF:', error);
+          showNotification(
+            'Error generating certificate. Please try again.',
+            'error',
+          );
+        }
+      }
+
+      // Reset Quiz
+      function resetQuiz() {
+        if (
+          confirm(
+            'Are you sure you want to retake the quiz? This will reset your quiz score (video score will remain).',
+          )
+        ) {
+          const quizPointsToDeduct = correctAnswers * SCORING.quiz_correct;
+          userScore -= quizPointsToDeduct;
+
+          if (userScore < 0) userScore = 0;
+
+          document.getElementById('userScore').textContent = userScore;
+
+          currentQuizIndex = 0;
+          correctAnswers = 0;
+          totalQuestions = 0;
+
+          const newLevel = getCurrentSecurityLevel();
+          if (newLevel.name !== securityLevelAchieved) {
+            securityLevelAchieved = newLevel.name;
+            updateScoreVisual();
+          }
+
+          updateProgressBar();
+
+          const quizSection = document.querySelector('.quiz-section');
+          quizSection.innerHTML = `
                     <div id="name-input-section" class="name-input-section">
                         <p>Enter your details to begin the assessment.</p>
                         <div class="name-input-grid">
                             <input type="text" id="userNameStart" placeholder="Full Name *" value="${currentUserName || ''}" required />
                         </div>
-                        <button onclick="startQuiz()" class="start-button">Start Quiz</button>
+                        <button id="startQuizBtn" onclick="startQuiz()" class="start-button" disabled>🔒 Watch the video to start quiz</button>
                     </div>
                     
                     <div id="quiz-content" style="display: none;">
@@ -1596,21 +1867,25 @@
                     </div>
                 `;
 
-                if (quizPointsToDeduct > 0) {
-                    showNotification(`Quiz reset! ${quizPointsToDeduct} marks deducted. Video marks preserved.`, 'info');
-                } else {
-                    showNotification('Quiz reset! Start again.', 'info');
-                }
+                setQuizAvailability();
 
-                if (typeof gtag !== 'undefined') {
-                    gtag('event', 'quiz_reset', {
-                        'event_category': 'engagement',
-                        'event_label': 'Activity 4 Quiz Reset'
-                    });
-                }
-            }
+          if (quizPointsToDeduct > 0) {
+            showNotification(
+              `Quiz reset! ${quizPointsToDeduct} marks deducted. Video marks preserved.`,
+              'info',
+            );
+          } else {
+            showNotification('Quiz reset! Start again.', 'info');
+          }
+
+          if (typeof gtag !== 'undefined') {
+            gtag('event', 'quiz_reset', {
+              event_category: 'engagement',
+              event_label: 'Activity 4 Quiz Reset',
+            });
+          }
         }
+      }
     </script>
-</body>
-
+  </body>
 </html>
