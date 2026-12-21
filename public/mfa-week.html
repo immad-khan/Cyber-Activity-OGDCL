@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activity 1: MFA Week - OGDCL</title>
+    <title>Activity 1: Password Security</title>
     
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-61N7MJQNCD"></script>
@@ -16,8 +16,8 @@
     
     <!-- jsPDF Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-    <script src="cert-assets.js?v=6-cyber-logo" defer></script>
-    <script src="certificate.js?v=20261208_activity-map" defer></script>
+    <script src="cert-assets.js?v=5" defer></script>
+    <script src="certificate.js?v=20261119_v3" defer></script>
     <script src="activity-lock.js?v=activity-banner-5" defer></script>
     
     <style>
@@ -392,6 +392,26 @@
             box-shadow: none !important;
         }
 
+        .claim-video-btn:disabled:not(.completed) {
+            background: #4a5568 !important;
+            border-color: #718096 !important;
+            color: #cbd5e0 !important;
+            cursor: not-allowed !important;
+        }
+
+        .start-button:disabled {
+            background: #4a5568;
+            color: #cbd5e0;
+            cursor: not-allowed;
+            opacity: 0.7;
+            box-shadow: none;
+        }
+
+        .start-button:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
         .learning-points {
             margin-top: 25px;
             background: rgba(255, 255, 255, 0.05);
@@ -656,26 +676,6 @@
                 font-size: 1.5rem;
             }
         }
-
-        .quiz-button.selected {
-            outline: 3px solid #facc15;
-            outline-offset: 2px;
-            filter: brightness(1.18);
-            transform: translateX(5px);
-        }
-        .quiz-next-button {
-            align-self: flex-end;
-            min-width: 130px;
-            padding: 12px 24px;
-            border: 0;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #22c55e, #0891b2);
-            color: #fff;
-            font: inherit;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .quiz-next-button:disabled { opacity: .5; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -725,7 +725,7 @@
     </section>
 
     <section class="hero">
-        <h1>Activity 1: MFA Week</h1>
+        <h1>Activity 1: Password Security</h1>
         <p>Strong passwords and smart security habits keep everyone safe.</p>
         <h2 class="video-heading">Protect Your Digital Identity</h2>
     </section>
@@ -746,8 +746,8 @@
                     <span class="marks-badge">Video: 50 marks</span>
                     <span class="marks-badge">Quiz: 100 marks</span>
                     <div style="margin-top: 10px;">
-                        <button id="claimVideoBtn" onclick="awardVideoMarks()" class="claim-video-btn">
-                            🎁 Finished Watching? Claim 50 Video Marks
+                        <button id="claimVideoBtn" class="claim-video-btn" disabled>
+                            ⏳ Watch the Video to Unlock the Quiz
                         </button>
                     </div>
                 </div>
@@ -776,7 +776,7 @@
                     <div class="name-input-grid">
                         <input type="text" id="userNameStart" placeholder="Full Name *" required />
                     </div>
-                    <button onclick="startQuiz()" class="start-button">Start Quiz</button>
+                    <button id="startQuizBtn" onclick="startQuiz()" class="start-button" disabled>🔒 Watch the video to start quiz</button>
                 </div>
                 
                 <div id="quiz-content" style="display: none;">
@@ -878,22 +878,40 @@
         };
 
         function awardVideoMarks() {
-            if (!videoWatched) {
-                videoWatched = true;
-                updateScore(SCORING.video_completion, 'video_completed');
-                showNotification('Video Complete! You earned 50 marks!', 'success');
-                celebrateVideoCompletion();
-                const btn = document.getElementById('claimVideoBtn');
-                if (btn) {
-                    btn.disabled = true;
-                    btn.textContent = '✅ 50 Video Marks Awarded!';
-                    btn.style.background = 'linear-gradient(45deg, #2ec4b6, #20bf6b)';
-                    btn.style.color = '#ffffff';
-                    btn.style.cursor = 'default';
-                }
-                if (currentUserName) saveToDatabase();
-            } else {
+            const video = document.getElementById('trainingVideo');
+            if (!video || !video.ended) {
+                showNotification('Please complete the training video before continuing.', 'warning');
+                return;
+            }
+
+            if (videoWatched) {
                 showNotification('You have already claimed your video marks!', 'info');
+                return;
+            }
+
+            videoWatched = true;
+            updateScore(SCORING.video_completion, 'video_completed');
+            setQuizAvailability();
+            showNotification('Video Complete! You earned 50 marks!', 'success');
+            celebrateVideoCompletion();
+
+            const btn = document.getElementById('claimVideoBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.classList.add('completed');
+                btn.textContent = '✅ 50 Video Marks Awarded!';
+                btn.style.background = 'linear-gradient(45deg, #2ec4b6, #20bf6b)';
+                btn.style.color = '#ffffff';
+                btn.style.cursor = 'default';
+            }
+
+            if (currentUserName) saveToDatabase();
+
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'video_complete', {
+                    'event_category': 'engagement',
+                    'event_label': 'Activity 1 Video Completed'
+                });
             }
         }
 
@@ -930,6 +948,11 @@
 
         // Start Quiz Function
         function startQuiz() {
+            if (!videoWatched) {
+                showNotification('Please complete the training video before starting the quiz.', 'warning');
+                return;
+            }
+
             const nameInput = document.getElementById('userNameStart');
             const userName = nameInput ? nameInput.value.trim() : '';
 
@@ -1028,35 +1051,29 @@
             
             if (video) {
                 video.addEventListener('ended', function() {
-                    if (!videoWatched) {
-                        videoWatched = true;
-                        updateScore(SCORING.video_completion, 'video_completed');
-                        showNotification('Video Complete! You earned 50 marks!', 'success');
-                        celebrateVideoCompletion();
-                        
-                        if (currentUserName) {
-                            saveToDatabase();
-                        }
-                        
-                        // Track video completion in Google Analytics
-                        if (typeof gtag !== 'undefined') {
-                            gtag('event', 'video_complete', {
-                                'event_category': 'engagement',
-                                'event_label': 'Activity 1 Video Completed'
-                            });
-                        }
-                    }
+                    awardVideoMarks();
                 });
             }
             
             updateScoreVisual();
             updateProgressBar();
+            setQuizAvailability();
 
             const savedName = localStorage.getItem('ogdcl_user_name');
             if (savedName && document.getElementById('userNameStart')) document.getElementById('userNameStart').value = savedName;
 
             showNotification('Welcome! Watch the video (50 marks) and take the quiz (100 marks)!', 'success');
         });
+
+        function setQuizAvailability() {
+            const startButton = document.getElementById('startQuizBtn');
+            if (startButton) {
+                startButton.disabled = !videoWatched;
+                startButton.textContent = videoWatched
+                    ? 'Start Quiz'
+                    : '🔒 Watch the video to start quiz';
+            }
+        }
 
         // Celebrate Video Completion
         function celebrateVideoCompletion() {
@@ -1337,37 +1354,15 @@
             optionsDiv.innerHTML = '';
             
             const labels = ['A', 'B', 'C', 'D'];
-            let selectedAnswerIndex = null;
+            
             quiz.options.forEach((option, index) => {
-                const answerButton = document.createElement('button');
-                answerButton.className = 'quiz-button';
-                answerButton.textContent = `${labels[index]}) ${option}`;
-                answerButton.setAttribute('aria-pressed', 'false');
-                answerButton.onclick = () => {
-                    if (typeof questionAnswered !== 'undefined' && questionAnswered) return;
-                    selectedAnswerIndex = index;
-                    optionsDiv.querySelectorAll('.quiz-button').forEach((button, answerIndex) => {
-                        button.classList.toggle('selected', answerIndex === index);
-                        button.setAttribute('aria-pressed', answerIndex === index ? 'true' : 'false');
-                    });
-                    nextButton.disabled = false;
-                };
-                optionsDiv.appendChild(answerButton);
+                const button = document.createElement('button');
+                button.className = 'quiz-button';
+                button.textContent = `${labels[index]}) ${option}`;
+                button.onclick = () => handleQuizAnswer(index === quiz.correct, option);
+                optionsDiv.appendChild(button);
             });
-
-            const nextButton = document.createElement('button');
-            nextButton.type = 'button';
-            nextButton.className = 'quiz-next-button';
-            nextButton.textContent = 'Next';
-            nextButton.disabled = true;
-            nextButton.onclick = () => {
-                if (selectedAnswerIndex === null || nextButton.disabled) return;
-                nextButton.disabled = true;
-                optionsDiv.querySelectorAll('.quiz-button').forEach(button => button.disabled = true);
-                handleQuizAnswer(selectedAnswerIndex === quiz.correct, quiz.options[selectedAnswerIndex]);
-            };
-            optionsDiv.appendChild(nextButton);
-
+            
             document.getElementById('quiz-result').innerHTML = '';
         }
 
@@ -1408,7 +1403,7 @@
                                 <div style="font-size: 0.8rem; letter-spacing: 1px; color: #48cae4; font-weight: 700;">CYBERSECURITY DEPARTMENT</div>
                                 <div style="font-size: 0.72rem; color: #cbd5e0; letter-spacing: 0.8px;">ISLAMABAD, PAKISTAN</div>
                             </div>
-                            <img src="cyber-logo.png" alt="CyberShield" style="height: 44px; object-fit: contain;" onerror="this.src='cyber-logo.png'">
+                            <img src="cybershield.webp" alt="CyberShield" style="height: 44px; object-fit: contain;" onerror="this.src='cybershield-opt.png'">
                         </div>
 
                         <div style="border-top: 1px solid rgba(0,255,255,0.3); border-bottom: 1px solid rgba(0,255,255,0.3); padding: 12px 0; margin: 12px 0;">
@@ -1587,7 +1582,7 @@
                         <div class="name-input-grid">
                             <input type="text" id="userNameStart" placeholder="Full Name *" value="${currentUserName || ''}" required />
                         </div>
-                        <button onclick="startQuiz()" class="start-button">Start Quiz</button>
+                        <button id="startQuizBtn" onclick="startQuiz()" class="start-button" disabled>🔒 Watch the video to start quiz</button>
                     </div>
                     
                     <div id="quiz-content" style="display: none;">
@@ -1601,6 +1596,8 @@
                         <div id="quiz-result"></div>
                     </div>
                 `;
+
+                setQuizAvailability();
                 
                 if (quizPointsToDeduct > 0) {
                     showNotification(`Quiz reset! ${quizPointsToDeduct} marks deducted. Video marks preserved.`, 'info');
