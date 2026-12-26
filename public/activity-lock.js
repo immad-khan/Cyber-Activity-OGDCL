@@ -5,19 +5,19 @@
     const ACTIVITY_CONFIG = {
         'mfa-week': {
             id: 'activity_1',
-            name: 'Activity 1: MFA Week'
+            name: 'Activity 1: Generative AI Awareness'
         },
         'social-engineering-week': {
             id: 'activity_2',
-            name: 'Activity 2: QR Code'
+            name: 'Activity 2: Digital Security Essentials'
         },
         'phishing-week': {
             id: 'activity_3',
-            name: 'Activity 3: Email'
+            name: 'Activity 3: Cyber Threat Awareness'
         },
         'privacy-week': {
             id: 'activity_4',
-            name: 'Activity 4: Data Privacy'
+            name: "Activity 4: Protecting OGDCL's Digital Assets"
         },
         'index': {
             id: 'index',
@@ -96,6 +96,8 @@
             body.activity-locked {
                 padding-top: 58px !important;
             }
+            body.activity-locked .weeks-buttons a,
+            body.activity-locked button[onclick*="showRandomTip"],
             body.activity-locked .start-button,
             body.activity-locked .quiz-button,
             body.activity-locked .option-btn,
@@ -197,25 +199,34 @@
 
     function updateNavLocks(activityLocks) {
         const pageLookup = {
-            activity_1: 'mfa-week.html',
-            activity_2: 'social-engineering-week.html',
-            activity_3: 'phishing-week.html',
-            activity_4: 'privacy-week.html'
+            activity_1: { page: 'mfa-week.html', label: 'Activity 1: Generative AI Awareness' },
+            activity_2: { page: 'social-engineering-week.html', label: 'Activity 2: Digital Security Essentials' },
+            activity_3: { page: 'phishing-week.html', label: 'Activity 3: Cyber Threat Awareness' },
+            activity_4: { page: 'privacy-week.html', label: "Activity 4: Protecting OGDCL's Digital Assets" }
         };
 
         Object.entries(activityLocks).forEach(([actId, isLocked]) => {
-            const targetPage = pageLookup[actId];
-            if (!targetPage) return;
+            const target = pageLookup[actId];
+            if (!target) return;
 
-            document.querySelectorAll(`a[href*="${targetPage}"], .dropdown-item[onclick*="${targetPage}"]`).forEach(el => {
+            document.querySelectorAll(`a[href*="${target.page}"], .dropdown-item[onclick*="${target.page}"]`).forEach(el => {
+                const textEl = el.querySelector('.week-num') || el;
+                const existingTag = el.querySelector('.lock-tag');
                 if (isLocked) {
                     el.classList.add('nav-item-locked');
-                    el.title = 'This activity is locked by the administrator';
+                    el.title = `${target.label} is locked by the administrator`;
+                    if (!existingTag && el.classList.contains('week-button')) {
+                        const lockTag = document.createElement('span');
+                        lockTag.className = 'lock-tag';
+                        lockTag.textContent = ' 🔒';
+                        textEl.appendChild(lockTag);
+                    }
                     el.removeEventListener('click', lockClickHandler, true);
                     el.addEventListener('click', lockClickHandler, true);
                 } else {
                     el.classList.remove('nav-item-locked');
                     el.title = '';
+                    if (existingTag) existingTag.remove();
                     el.removeEventListener('click', lockClickHandler, true);
                 }
             });
@@ -242,7 +253,14 @@
         if (landingSec) {
             const isShown = vidCfg && !(vidCfg.enabled === false || vidCfg.enabled === 'false' || vidCfg.enabled === 0 || vidCfg.enabled === '0');
             landingSec.style.display = isShown ? 'block' : 'none';
-            if (!isShown) return;
+            if (!isShown) {
+                const hiddenContainer = document.getElementById('landingVideoContainer');
+                if (hiddenContainer && hiddenContainer.hasAttribute('data-loaded-src')) {
+                    hiddenContainer.innerHTML = '';
+                    hiddenContainer.removeAttribute('data-loaded-src');
+                }
+                return;
+            }
 
             const titleEl = document.getElementById('landingVideoTitle');
             if (titleEl && vidCfg.title) titleEl.textContent = vidCfg.title;
@@ -286,6 +304,12 @@
                             Your browser does not support the video tag.
                         </video>
                     `;
+                    const landingVid = container.querySelector('video');
+                    if (landingVid) {
+                        landingVid.addEventListener('ended', () => {
+                            if (typeof window.awardVideoMarks === 'function') window.awardVideoMarks();
+                        });
+                    }
                 }
             }
             return; // Finished handling index page, do not fall through to activity video
@@ -441,8 +465,11 @@
     };
 
     let lastKnownLock = null;
+    let isCheckingLock = false;
 
     async function checkLock() {
+        if (isCheckingLock) return;
+        isCheckingLock = true;
         try {
             const res = await fetch('/api/admin-settings', { cache: 'no-store' });
             const data = await res.json();
@@ -487,6 +514,8 @@
             }
         } catch(e) {
             console.warn('Failed to verify activity settings status:', e);
+        } finally {
+            isCheckingLock = false;
         }
     }
 
@@ -497,8 +526,10 @@
         checkLock();
     }
 
-    // Background polling every 10 seconds (tab focus checks immediately)
-    setInterval(checkLock, 10000);
+    // Background polling every 10 seconds only while tab is visible (tab focus checks immediately)
+    setInterval(() => {
+        if (document.visibilityState === 'visible') checkLock();
+    }, 10000);
 
     // Instant check when switching tabs or window focus
     window.addEventListener('focus', checkLock);

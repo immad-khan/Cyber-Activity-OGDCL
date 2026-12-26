@@ -5,10 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cybersecurity Shield - Awareness & Digital Safety</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-    <script src="cert-assets.js?v=6-cyber-logo" defer></script>
-    <script src="certificate.js?v=20261208_v2" defer></script>
-    <script src="activity-lock.js?v=activity-banner-5" defer></script>
+    <script src="activity-lock.js?v=activity-banner-6" defer></script>
 
     <style>
         * {
@@ -141,31 +138,6 @@
             background: linear-gradient(45deg, #00ffff, #ff00ff);
             border-color: #ffffff;
             box-shadow: 0 8px 30px rgba(0, 255, 255, 0.6);
-        }
-
-        .week-button.locked {
-            background: rgba(100, 100, 100, 0.3);
-            border: 2px solid rgba(150, 150, 150, 0.4);
-            cursor: not-allowed;
-            opacity: 0.6;
-        }
-
-
-
-        .progress-container {
-            width: 100px;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 2px;
-            overflow: hidden;
-        }
-
-        .progress-bar {
-            height: 100%;
-            background: linear-gradient(45deg, #00ffff, #ff00ff);
-            border-radius: 2px;
-            transition: width 0.6s ease;
-            width: 0%;
         }
 
         .hero {
@@ -531,49 +503,6 @@
             box-shadow: 0 12px 35px rgba(255, 107, 107, 0.7);
         }
 
-        .lock-modal {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: linear-gradient(45deg, rgba(255, 107, 107, 0.95), rgba(255, 107, 107, 0.85));
-            color: white;
-            padding: 40px 50px;
-            border-radius: 25px;
-            z-index: 20000;
-            text-align: center;
-            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(20px);
-            border: 3px solid #ff6b6b;
-            animation: modalAppear 0.5s ease-out;
-            max-width: 450px;
-        }
-
-        @keyframes modalAppear {
-            0% {
-                transform: translate(-50%, -50%) scale(0.7);
-                opacity: 0;
-            }
-
-            100% {
-                transform: translate(-50%, -50%) scale(1);
-                opacity: 1;
-            }
-        }
-
-        .lock-modal button {
-            background: rgba(255, 255, 255, 0.2);
-            border: 2px solid rgba(255, 255, 255, 0.4);
-            color: white;
-            padding: 12px 30px;
-            border-radius: 25px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-            margin-top: 20px;
-        }
-
         @keyframes slideInNotification {
             from {
                 transform: translateX(400px) scale(0.8);
@@ -582,23 +511,6 @@
 
             to {
                 transform: translateX(0) scale(1);
-                opacity: 1;
-            }
-        }
-
-        @keyframes levelUpAnimation {
-            0% {
-                transform: translate(-50%, -50%) scale(0.5) rotate(-10deg);
-                opacity: 0;
-            }
-
-            50% {
-                transform: translate(-50%, -50%) scale(1.1) rotate(5deg);
-                opacity: 1;
-            }
-
-            100% {
-                transform: translate(-50%, -50%) scale(1) rotate(0deg);
                 opacity: 1;
             }
         }
@@ -913,12 +825,7 @@
             <div class="container">
                 <h2 class="section-title" id="landingVideoTitle">Cybersecurity Awareness Overview</h2>
                 <p id="landingVideoSubtitle" style="text-align: center; max-width: 720px; margin: -10px auto 35px; color: rgba(255, 255, 255, 0.85); font-size: 1.1rem; line-height: 1.5;">Master foundational cybersecurity awareness to protect yourself and OGDCL digital assets.</p>
-                <div class="video-container" id="landingVideoContainer" style="max-width: 880px; margin: 0 auto 25px; border-radius: 18px; overflow: hidden; box-shadow: 0 15px 50px rgba(0,0,0,0.5); border: 2px solid rgba(0,255,255,0.3); background: #000;">
-                    <video id="trainingVideo" src="videos/phishing-awareness.mp4" controls controlsList="nodownload" preload="metadata" playsinline poster="videos/phishing-awareness_poster.jpg" style="width:100%;aspect-ratio:16/9;display:block;">
-                        <source src="videos/phishing-awareness.mp4" type="video/mp4">
-                        Your browser does not support the video tag.
-                    </video>
-                </div>
+                <div class="video-container" id="landingVideoContainer" style="max-width: 880px; margin: 0 auto 25px; border-radius: 18px; overflow: hidden; box-shadow: 0 15px 50px rgba(0,0,0,0.5); border: 2px solid rgba(0,255,255,0.3); background: #000;"></div>
             </div>
         </section>
     </main>
@@ -940,32 +847,8 @@
         let userInteractions = {};
         let sessionStartTime = Date.now();
         let uniqueVisitorId = 'visitor_' + Math.random().toString(36).substr(2, 9);
-        let currentUserName = '';
-        let currentUserEmail = '';
         let scrollDepth = 0;
         window.videoWatched = false;
-
-        function escHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function loadStoredUserData() {
-            try {
-                const n = localStorage.getItem('ogdcl_user_name') || '';
-                const email = localStorage.getItem('ogdcl_user_email') || '';
-
-                if (n) { currentUserName = n; }
-                if (email) { currentUserEmail = email; }
-            } catch (err) {
-                console.warn('Could not read from localStorage', err);
-            }
-        }
 
         function toggleMenu() {
             const hamburger = document.querySelector('.hamburger');
@@ -984,26 +867,6 @@
                 menu.classList.remove('active');
             }
         });
-
-        function showLockedModal(event, weekName) {
-            event.preventDefault();
-            const modal = document.createElement('div');
-            modal.className = 'lock-modal';
-            modal.innerHTML = `
-                <div style="font-size: 4rem; margin-bottom: 20px;">🔒</div>
-                <h2>Activity Locked!</h2>
-                <p><strong>${weekName}</strong> is currently locked. Complete Activity 1 first to unlock subsequent modules!</p>
-                <p style="font-size: 0.95rem; opacity: 0.9; margin-top: 15px;">Complete each training module to progress through all cybersecurity activities.</p>
-                <button onclick="this.parentElement.remove()">Got It!</button>
-            `;
-            document.body.appendChild(modal);
-            setTimeout(() => {
-                if (document.body.contains(modal)) {
-                    modal.remove();
-                }
-            }, 8000);
-            showNotification(`${weekName} is locked! Complete Activity 1 first.`, 'warning');
-        }
 
         function trackInteraction(action) {
             if (userInteractions[action]) return;
@@ -1156,15 +1019,6 @@
         });
 
         window.addEventListener('load', function () {
-            loadStoredUserData();
-
-            const v = document.getElementById('trainingVideo');
-            if (v) {
-                v.addEventListener('ended', function () {
-                    awardVideoMarks();
-                });
-            }
-
             showNotification('Welcome to Cybersecurity Shield! Explore essential security practices!', 'success');
 
             setTimeout(() => {
@@ -1179,263 +1033,6 @@
                 completedActions: Object.keys(userInteractions).length
             });
         });
-
-        // ─── Admin Site Lock ───────────────────────────────────────────
-        (function initSiteLock() {
-            const LOCK_BANNER_ID = 'adminSiteLockBanner';
-
-            function injectLockStyles() {
-                const style = document.createElement('style');
-                style.textContent = `
-                    #adminSiteLockBanner {
-                        position: fixed;
-                        top: 0; left: 0; right: 0;
-                        z-index: 99999;
-                        background: linear-gradient(135deg, #1a0a0a 0%, #2d0a0a 100%);
-                        border-bottom: 2px solid rgba(239,68,68,0.6);
-                        box-shadow: 0 4px 40px rgba(239,68,68,0.25);
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        gap: 14px;
-                        padding: 14px 24px;
-                        animation: lockSlideDown 0.5s cubic-bezier(0.16,1,0.3,1) both;
-                        font-family: 'Segoe UI', sans-serif;
-                    }
-                    @keyframes lockSlideDown {
-                        from { transform: translateY(-100%); opacity: 0; }
-                        to   { transform: translateY(0);     opacity: 1; }
-                    }
-                    #adminSiteLockBanner .lock-badge {
-                        background: rgba(239,68,68,0.15);
-                        border: 1px solid rgba(239,68,68,0.4);
-                        border-radius: 100px;
-                        padding: 4px 12px;
-                        font-size: 0.72rem;
-                        font-weight: 700;
-                        text-transform: uppercase;
-                        letter-spacing: 1.2px;
-                        color: #fca5a5;
-                        white-space: nowrap;
-                    }
-                    #adminSiteLockBanner .lock-msg {
-                        color: #fecaca;
-                        font-size: 0.88rem;
-                        font-weight: 500;
-                        text-align: center;
-                    }
-                    #adminSiteLockBanner .lock-icon {
-                        font-size: 20px;
-                        animation: lockPulse 2s ease-in-out infinite;
-                    }
-                    @keyframes lockPulse {
-                        0%, 100% { opacity: 1; }
-                        50%       { opacity: 0.5; }
-                    }
-                    body.site-locked {
-                        padding-top: 56px !important;
-                    }
-                    body.site-locked .weeks-buttons button,
-                    body.site-locked .weeks-buttons a,
-                    body.site-locked button[onclick*="showRandomTip"],
-                    body.site-locked .tip-button,
-                    body.site-locked .security-card {
-                        pointer-events: none !important;
-                        opacity: 0.4 !important;
-                        filter: grayscale(0.6) !important;
-                        cursor: not-allowed !important;
-                    }
-                    .site-locked-overlay {
-                        position: fixed;
-                        inset: 0;
-                        background: rgba(10,5,5,0.45);
-                        z-index: 9000;
-                        pointer-events: none;
-                        backdrop-filter: blur(1px);
-                        animation: overlayFade 0.6s ease both;
-                    }
-                    @keyframes overlayFade {
-                        from { opacity: 0; }
-                        to   { opacity: 1; }
-                    }
-                `;
-                document.head.appendChild(style);
-            }
-
-            function showLockBanner() {
-                if (document.getElementById(LOCK_BANNER_ID)) return;
-                injectLockStyles();
-                document.body.classList.add('site-locked');
-
-                const banner = document.createElement('div');
-                banner.id = LOCK_BANNER_ID;
-                banner.innerHTML = `
-                    <span class="lock-icon">🔒</span>
-                    <span class="lock-badge">Access Restricted</span>
-                    <span class="lock-msg">
-                        Site activities have been temporarily locked by the administrator.
-                        Please check back later.
-                    </span>
-                `;
-                document.body.insertBefore(banner, document.body.firstChild);
-
-                if (!document.querySelector('.site-locked-overlay')) {
-                    const overlay = document.createElement('div');
-                    overlay.className = 'site-locked-overlay';
-                    document.body.appendChild(overlay);
-                }
-            }
-
-            function removeLockBanner() {
-                document.body.classList.remove('site-locked');
-                const banner = document.getElementById(LOCK_BANNER_ID);
-                if (banner) banner.remove();
-                const overlay = document.querySelector('.site-locked-overlay');
-                if (overlay) overlay.remove();
-            }
-
-            function handleLockedLinkClick(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                const label = this.getAttribute('data-act-label') || 'This activity';
-                if (typeof showNotification === 'function') {
-                    showNotification(`🔒 ${label} is currently locked by the administrator.`, 'error');
-                } else {
-                    alert(`🔒 ${label} is currently locked by the administrator.`);
-                }
-            }
-
-            async function checkLockStatus() {
-                try {
-                    const res = await fetch('/api/admin-settings', { cache: 'no-store' });
-                    const data = await res.json();
-                    if (!data.success) return;
-
-                    if (data.locked) {
-                        showLockBanner();
-                    } else {
-                        removeLockBanner();
-                    }
-
-                    if (data.activityLocks) {
-                        const actMap = {
-                            activity_1: { page: 'mfa-week.html', label: 'Activity 1: MFA Week' },
-                            activity_2: { page: 'social-engineering-week.html', label: 'Activity 2: QR Code' },
-                            activity_3: { page: 'phishing-week.html', label: 'Activity 3: Email' },
-                            activity_4: { page: 'privacy-week.html', label: 'Activity 4: Data Privacy' }
-                        };
-
-                        Object.entries(data.activityLocks).forEach(([key, isActLocked]) => {
-                            const act = actMap[key];
-                            if (!act) return;
-
-                            document.querySelectorAll(`a[href*="${act.page}"]`).forEach(link => {
-                                if (isActLocked) {
-                                    link.classList.add('act-locked-btn');
-                                    link.setAttribute('title', `${act.label} is locked by administrator`);
-                                    link.setAttribute('data-act-label', act.label);
-                                    link.style.opacity = '0.5';
-                                    link.style.filter = 'grayscale(0.7)';
-                                    link.style.cursor = 'not-allowed';
-
-                                    const textEl = link.querySelector('.week-num') || link;
-                                    if (!link.querySelector('.lock-tag')) {
-                                        const lockTag = document.createElement('span');
-                                        lockTag.className = 'lock-tag';
-                                        lockTag.textContent = ' 🔒';
-                                        textEl.appendChild(lockTag);
-                                    }
-
-                                    link.removeEventListener('click', handleLockedLinkClick);
-                                    link.addEventListener('click', handleLockedLinkClick);
-                                } else {
-                                    link.classList.remove('act-locked-btn');
-                                    link.removeAttribute('title');
-                                    link.removeAttribute('data-act-label');
-                                    link.style.opacity = '';
-                                    link.style.filter = '';
-                                    link.style.cursor = '';
-
-                                    const lockTag = link.querySelector('.lock-tag');
-                                    if (lockTag) lockTag.remove();
-
-                                    link.removeEventListener('click', handleLockedLinkClick);
-                                }
-                            });
-                        });
-                    }
-
-                    // Sync dynamic landing page video section (Show/Hide, Heading, Subtitle & Video Player)
-                    if (data.moduleVideos && data.moduleVideos.index) {
-                        const v = data.moduleVideos.index;
-                        const sec = document.getElementById('landingVideoSection');
-                        if (sec) {
-                            // Section is shown when enabled is true; when disabled, totally removed from user view
-                            const isShown = !(v.enabled === false || v.enabled === 'false' || v.enabled === 0 || v.enabled === '0');
-                            sec.style.display = isShown ? 'block' : 'none';
-
-                            if (isShown) {
-                                const titleEl = document.getElementById('landingVideoTitle');
-                                if (titleEl && v.title) {
-                                    titleEl.textContent = v.title;
-                                }
-                                const subEl = document.getElementById('landingVideoSubtitle');
-                                if (subEl) {
-                                    subEl.textContent = v.desc || '';
-                                    subEl.style.display = v.desc ? 'block' : 'none';
-                                }
-
-                                const container = document.getElementById('landingVideoContainer');
-                                if (container) {
-                                    if (v.url && v.url.trim()) {
-                                        const isYt = v.sourceType === 'youtube' || v.url.includes('youtube.com') || v.url.includes('youtu.be');
-                                        const currentSrc = container.getAttribute('data-loaded-src');
-                                        if (currentSrc !== v.url) {
-                                            container.setAttribute('data-loaded-src', v.url);
-                                            if (isYt) {
-                                                container.innerHTML = `
-                                                    <iframe src="${v.url}" title="${v.title || 'Awareness Video'}" 
-                                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                                            allowfullscreen style="width:100%;aspect-ratio:16/9;border:none;display:block;">
-                                                    </iframe>
-                                                `;
-                                            } else {
-                                                container.innerHTML = `
-                                                    <video id="trainingVideo" src="${v.url}" controls controlsList="nodownload" preload="metadata" playsinline ${v.poster ? `poster="${v.poster}"` : ''} style="width:100%;aspect-ratio:16/9;display:block;">
-                                                        <source src="${v.url}" type="video/mp4">
-                                                        Your browser does not support the video tag.
-                                                    </video>
-                                                `;
-                                            }
-                                        }
-                                    } else {
-                                        container.removeAttribute('data-loaded-src');
-                                        container.innerHTML = `
-                                            <div style="padding: 60px 24px; text-align: center; background: radial-gradient(circle at center, rgba(0, 255, 255, 0.08) 0%, rgba(10, 15, 30, 0.95) 100%);">
-                                                <div style="font-size: 3.5rem; margin-bottom: 12px; filter: drop-shadow(0 0 16px rgba(0,255,255,0.4));">🎬</div>
-                                                <h3 style="font-size: 1.35rem; color: #00ffff; margin-bottom: 8px; font-weight: 600;">Featured Awareness Video</h3>
-                                                <p style="color: rgba(255, 255, 255, 0.75); font-size: 0.95rem; max-width: 480px; margin: 0 auto; line-height: 1.5;">This video briefing is currently being updated by the administrator. Check back shortly or explore the activities below!</p>
-                                            </div>
-                                        `;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } catch (e) {
-                    console.warn('Lock status check failed:', e);
-                }
-            }
-
-            checkLockStatus();
-            // Live continuous polling: updates without requiring a page refresh
-            setInterval(checkLockStatus, 2500);
-            window.addEventListener('focus', checkLockStatus);
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible') checkLockStatus();
-            });
-        })();
-        // ──────────────────────────────────────────────────────────────
     </script>
 </body>
 

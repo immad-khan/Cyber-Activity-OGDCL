@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Activity 4: Data Privacy - OGDCL</title>
+    <title>Activity 4: Protecting OGDCL's Digital Assets - OGDCL</title>
 
     <!-- Google Analytics -->
     <script
@@ -19,15 +19,10 @@
       gtag('config', 'G-61N7MJQNCD');
     </script>
 
-    <!-- jsPDF Library & Certificate Assets -->
-    <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
-      defer
-    ></script>
-    <script src="cert-assets.js?v=5" defer></script>
-    <script src="certificate.js?v=20261119_v3" defer></script>
+    <!-- Certificate helper (jsPDF & assets lazy-loaded on demand) -->
+    <script src="certificate.js?v=20261226_lazy" defer></script>
     <script src="activity-common.js?v=1"></script>
-    <script src="activity-lock.js?v=activity-banner-5" defer></script>
+    <script src="activity-lock.js?v=activity-banner-6" defer></script>
 
     <style>
       * {
@@ -811,12 +806,13 @@
     </section>
 
     <section class="hero">
-      <h1>Activity 4: Data Privacy</h1>
+      <h1>Activity 4: Protecting OGDCL's Digital Assets</h1>
       <p>
-        Safeguard Sensitive Information, Master PII Standards & Defend OGDCL
-        Assets
+        Data Security &amp; Cyber Incident Reporting &mdash; Sensitive information,
+        IT/OT security, safe file sharing, ransomware awareness, and incident
+        reporting.
       </p>
-      <h2 class="video-heading">Training Video</h2>
+      <h2 class="video-heading">Protect Information. Secure Operations</h2>
     </section>
 
     <!-- Content Section -->
@@ -1235,7 +1231,7 @@ function updateScore(points, options = {}) {
               quizMarks: quizMarks,
               correctAnswers: correctAnswers,
               totalQuestions: totalQuestions,
-              activity: 'Activity 4: Data Privacy',
+              activity: "Activity 4: Protecting OGDCL's Digital Assets",
               date: currentDate,
               deviceId:
                 typeof window.getDeviceId === 'function'
@@ -1244,7 +1240,7 @@ function updateScore(points, options = {}) {
               certificateClaimed:
                 typeof window.checkCertificateClaimedLocal === 'function'
                   ? window.checkCertificateClaimedLocal(
-                      'Activity 4: Data Privacy',
+                      "Activity 4: Protecting OGDCL's Digital Assets",
                     )
                   : false,
             }),
@@ -1402,7 +1398,7 @@ function updateScore(points, options = {}) {
         )
           .trim()
           .toLowerCase();
-        const activityName = 'Activity 4: Data Privacy';
+        const activityName = "Activity 4: Protecting OGDCL's Digital Assets";
 
         await saveToDatabase();
 
@@ -1438,7 +1434,7 @@ function updateScore(points, options = {}) {
                             <div style="font-size: 1.7rem; font-weight: bold; color: #00ffff; margin: 14px 0 8px; text-shadow: 0 0 12px rgba(0,255,255,0.4);">${displayName}</div>
                             <div style="font-size: 0.9rem; color: #e2e8f0; line-height: 1.4;">
                                 Has successfully demonstrated operational compliance in<br>
-                                <strong style="color: #48cae4;">Competency in Data Privacy and Protection Program</strong>
+                                <strong style="color: #48cae4;">Protecting OGDCL's Digital Assets: Data Security &amp; Cyber Incident Reporting</strong>
                             </div>
                         </div>
 
@@ -1530,7 +1526,7 @@ function updateScore(points, options = {}) {
           localStorage.getItem('ogdcl_user_name') ||
           'Valued Participant'
         ).trim();
-        const activityName = 'Activity 4: Data Privacy';
+        const activityName = "Activity 4: Protecting OGDCL's Digital Assets";
 
         if (!userName) {
           showNotification(
@@ -1579,13 +1575,13 @@ function updateScore(points, options = {}) {
           }
 
           if (typeof window.downloadOGDCLCertificate === 'function') {
-            window.downloadOGDCLCertificate({
+            await window.downloadOGDCLCertificate({
               userName: userName,
               score: userScore,
               accuracy: accuracy,
               level: currentLevel.name,
               activity: activityName,
-              title: 'Competency in Data Privacy and Protection Program',
+              title: "Protecting OGDCL's Digital Assets: Data Security & Cyber Incident Reporting",
               date: currentDate,
             });
           }
