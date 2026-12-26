@@ -9,15 +9,15 @@
         },
         'social-engineering-week': {
             id: 'activity_2',
-            name: 'Activity 2: Digital Security Essentials'
+            name: 'Activity 2: Passwords & MFA'
         },
         'phishing-week': {
             id: 'activity_3',
-            name: 'Activity 3: Cyber Threat Awareness'
+            name: 'Activity 3: Email Security'
         },
         'privacy-week': {
             id: 'activity_4',
-            name: "Activity 4: Protecting OGDCL's Digital Assets"
+            name: 'Activity 4: QR Code Security (Quishing)'
         },
         'index': {
             id: 'index',
@@ -200,9 +200,9 @@
     function updateNavLocks(activityLocks) {
         const pageLookup = {
             activity_1: { page: 'mfa-week.html', label: 'Activity 1: Generative AI Awareness' },
-            activity_2: { page: 'social-engineering-week.html', label: 'Activity 2: Digital Security Essentials' },
-            activity_3: { page: 'phishing-week.html', label: 'Activity 3: Cyber Threat Awareness' },
-            activity_4: { page: 'privacy-week.html', label: "Activity 4: Protecting OGDCL's Digital Assets" }
+            activity_2: { page: 'social-engineering-week.html', label: 'Activity 2: Passwords & MFA' },
+            activity_3: { page: 'phishing-week.html', label: 'Activity 3: Email Security' },
+            activity_4: { page: 'privacy-week.html', label: 'Activity 4: QR Code Security (Quishing)' }
         };
 
         Object.entries(activityLocks).forEach(([actId, isLocked]) => {

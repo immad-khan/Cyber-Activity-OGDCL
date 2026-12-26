@@ -110,17 +110,18 @@
     'activity 1': 'Generative AI Awareness: Use AI Wisely, Protect Company Information',
     'generative ai': 'Generative AI Awareness: Use AI Wisely, Protect Company Information',
 
-    activity_2: 'Digital Security Essentials: Passwords, MFA & Account Protection',
-    'activity 2': 'Digital Security Essentials: Passwords, MFA & Account Protection',
-    'digital security': 'Digital Security Essentials: Passwords, MFA & Account Protection',
+    activity_2: 'Passwords & MFA: Strong Passwords & Account Protection',
+    'activity 2': 'Passwords & MFA: Strong Passwords & Account Protection',
+    'passwords & mfa': 'Passwords & MFA: Strong Passwords & Account Protection',
 
-    activity_3: 'Cyber Threat Awareness: Phishing, Social Engineering & Digital Scams',
-    'activity 3': 'Cyber Threat Awareness: Phishing, Social Engineering & Digital Scams',
-    'cyber threat': 'Cyber Threat Awareness: Phishing, Social Engineering & Digital Scams',
+    activity_3: 'Email Security: Phishing & Suspicious Email Defense',
+    'activity 3': 'Email Security: Phishing & Suspicious Email Defense',
+    'email security': 'Email Security: Phishing & Suspicious Email Defense',
 
-    activity_4: "Protecting OGDCL's Digital Assets: Data Security & Cyber Incident Reporting",
-    'activity 4': "Protecting OGDCL's Digital Assets: Data Security & Cyber Incident Reporting",
-    'digital assets': "Protecting OGDCL's Digital Assets: Data Security & Cyber Incident Reporting"
+    activity_4: 'QR Code Security (Quishing): Safe Scanning & Threat Awareness',
+    'activity 4': 'QR Code Security (Quishing): Safe Scanning & Threat Awareness',
+    quishing: 'QR Code Security (Quishing): Safe Scanning & Threat Awareness',
+    'qr code': 'QR Code Security (Quishing): Safe Scanning & Threat Awareness'
   };
 
   function resolveCertificateTitle(opts) {

@@ -15,9 +15,9 @@ const TMP_FALLBACK_FILE = path.join(os.tmpdir(), 'site-settings-fallback.json');
 
 const DEFAULT_ACTIVITY_LOCKS = {
   activity_1: false, // Activity 1: Generative AI Awareness
-  activity_2: false, // Activity 2: Digital Security Essentials
-  activity_3: false, // Activity 3: Cyber Threat Awareness
-  activity_4: false  // Activity 4: Protecting OGDCL's Digital Assets
+  activity_2: false, // Activity 2: Passwords & MFA
+  activity_3: false, // Activity 3: Email Security
+  activity_4: false  // Activity 4: QR Code Security (Quishing)
 };
 
 const ACTIVITY_MODULE_IDS = new Set(Object.keys(DEFAULT_ACTIVITY_LOCKS));
@@ -56,35 +56,35 @@ const DEFAULT_MODULE_VIDEOS = {
   activity_2: {
     id: 'activity_2',
     name: 'Activity 2',
-    title: 'Digital Security Essentials: Passwords, MFA & Account Protection',
-    desc: 'Strong passwords, passphrases, multifactor authentication (MFA), password managers, account security. Main Message: Your Password Is Your First Line of Defense.',
+    title: 'Passwords & MFA: Strong Passwords & Account Protection',
+    desc: 'Strong passwords, passphrases, multifactor authentication (MFA), password managers, and account security. Main Message: Your Password Is Your First Line of Defense.',
     sourceType: 'youtube',
     url: 'https://www.youtube.com/embed/uvKTMgWRPw4?enablejsapi=1&rel=0',
     poster: '',
     pageUrl: 'social-engineering-week.html',
-    pageName: 'Activity 2: Digital Security Essentials'
+    pageName: 'Activity 2: Passwords & MFA'
   },
   activity_3: {
     id: 'activity_3',
     name: 'Activity 3',
-    title: 'Cyber Threat Awareness: Phishing, Social Engineering & Digital Scams',
-    desc: 'Suspicious emails, fake links, QR-code phishing, impersonation, malicious attachments, AI-generated scams. Main Message: Stop. Think. Verify.',
+    title: 'Email Security: Phishing & Suspicious Email Defense',
+    desc: 'Suspicious emails, fake links, impersonation, malicious attachments, and AI-generated phishing scams. Main Message: Stop. Think. Verify.',
     sourceType: 'mp4',
     url: 'videos/phishing-awareness.mp4',
     poster: 'videos/phishing-awareness_poster.jpg',
     pageUrl: 'phishing-week.html',
-    pageName: 'Activity 3: Cyber Threat Awareness'
+    pageName: 'Activity 3: Email Security'
   },
   activity_4: {
     id: 'activity_4',
     name: 'Activity 4',
-    title: "Protecting OGDCL's Digital Assets: Data Security & Cyber Incident Reporting",
-    desc: 'Sensitive information, IT/OT security, safe file sharing, ransomware awareness, incident reporting. Main Message: Protect Information. Secure Operations.',
+    title: 'QR Code Security (Quishing): Safe Scanning & Threat Awareness',
+    desc: 'Malicious QR codes (quishing), fake login portals, URL verification, safe scanning habits, and incident reporting. Main Message: Check Before You Scan.',
     sourceType: 'youtube',
     url: 'https://www.youtube.com/embed/aAfB0CQOdWQ?enablejsapi=1&rel=0',
     poster: '',
     pageUrl: 'privacy-week.html',
-    pageName: "Activity 4: Protecting OGDCL's Digital Assets"
+    pageName: 'Activity 4: QR Code Security (Quishing)'
   },
   activity_1_banner: {
     id: 'activity_1_banner', name: 'Activity 1 Banner Video', title: 'Activity 1 Video Briefing',
