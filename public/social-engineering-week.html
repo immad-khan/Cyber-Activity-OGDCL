@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activity 2: QR Code Security</title>
+    <title>Activity 2: Digital Security Essentials</title>
 
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-61N7MJQNCD"></script>
@@ -15,12 +15,10 @@
         gtag('config', 'G-61N7MJQNCD');
     </script>
 
-    <!-- jsPDF Library & Certificate Assets -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-    <script src="cert-assets.js?v=5" defer></script>
-    <script src="certificate.js?v=20261119_v3" defer></script>
+    <!-- Certificate helper (jsPDF & assets lazy-loaded on demand) -->
+    <script src="certificate.js?v=20261226_lazy" defer></script>
     <script src="activity-common.js?v=1"></script>
-    <script src="activity-lock.js?v=activity-banner-5" defer></script>
+    <script src="activity-lock.js?v=activity-banner-6" defer></script>
 
     <style>
         * {
@@ -806,9 +804,9 @@
     </section>
 
     <section class="hero">
-        <h1>Activity 2: QR Code</h1>
-        <p>Recognize Manipulation. Verify Identity. Protect OGDCL.</p>
-        <h2 class="video-heading">QR Code Security Landscape</h2>
+        <h1>Activity 2: Digital Security Essentials</h1>
+        <p>Passwords, MFA &amp; Account Protection &mdash; Strong passwords, passphrases, multifactor authentication (MFA), password managers, and account security.</p>
+        <h2 class="video-heading">Your Password Is Your First Line of Defense</h2>
     </section>
 
     <div class="content-wrapper">
@@ -1043,9 +1041,9 @@
                     quizMarks: correctAnswers * SCORING.quiz_correct,
                     correctAnswers,
                     totalQuestions,
-                    activity: 'Activity 2: QR Code',
+                    activity: 'Activity 2: Digital Security Essentials',
                     deviceId: (typeof window.getDeviceId === 'function' ? window.getDeviceId() : (localStorage.getItem('ogdcl_device_id') || '')),
-                    certificateClaimed: (typeof window.checkCertificateClaimedLocal === 'function' ? window.checkCertificateClaimedLocal('Activity 2: QR Code') : false)
+                    certificateClaimed: (typeof window.checkCertificateClaimedLocal === 'function' ? window.checkCertificateClaimedLocal('Activity 2: Digital Security Essentials') : false)
                 };
 
                 const response = await fetch(API_ENDPOINT, {
@@ -1285,7 +1283,7 @@ function updateScore(points, options = {}) {
             const currentDate = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
             const displayName = currentUserName || localStorage.getItem('ogdcl_user_name') || 'Valued Participant';
             const userEmail = (currentUserEmail || localStorage.getItem('ogdcl_user_email') || '').trim().toLowerCase();
-            const activityName = 'Activity 2: QR Code';
+            const activityName = 'Activity 2: Digital Security Essentials';
 
             await saveToDatabase();
 
@@ -1320,7 +1318,7 @@ function updateScore(points, options = {}) {
                             <div style="font-size: 1.7rem; font-weight: bold; color: #00ffff; margin: 14px 0 8px; text-shadow: 0 0 12px rgba(0,255,255,0.4);">${displayName}</div>
                             <div style="font-size: 0.9rem; color: #e2e8f0; line-height: 1.4;">
                                 Has successfully demonstrated operational compliance in<br>
-                                <strong style="color: #48cae4;">QR Code Quishing Defence Program</strong>
+                                <strong style="color: #48cae4;">Digital Security Essentials: Passwords, MFA &amp; Account Protection</strong>
                             </div>
                         </div>
 
@@ -1400,7 +1398,7 @@ function updateScore(points, options = {}) {
         // Generate Certificate
         async function generateCertificate() {
             const userName = (currentUserName || localStorage.getItem('ogdcl_user_name') || 'Valued Participant').trim();
-            const activityName = 'Activity 2: QR Code';
+            const activityName = 'Activity 2: Digital Security Essentials';
 
             if (!userName) {
                 showNotification('Error: No user name found. Please enter your name.', 'error');
@@ -1428,13 +1426,13 @@ function updateScore(points, options = {}) {
                 }
 
                 if (typeof window.downloadOGDCLCertificate === 'function') {
-                    window.downloadOGDCLCertificate({
+                    await window.downloadOGDCLCertificate({
                         userName: userName,
                         score: userScore,
                         accuracy: accuracy,
                         level: currentLevel.name,
                         activity: activityName,
-                        title: 'QR Code Quishing Defence Program',
+                        title: 'Digital Security Essentials: Passwords, MFA & Account Protection',
                         date: currentDate
                     });
                 }
