@@ -10,7 +10,8 @@
     "test": "node --test",
     "vercel:dev": "vercel dev",
     "deploy": "vercel",
-    "db:setup": "node setup-database.js"
+    "db:setup": "node setup-database.js",
+    "db:import-questions": "node import-questions.js"
   },
   "dependencies": {
     "compression": "^1.8.2",

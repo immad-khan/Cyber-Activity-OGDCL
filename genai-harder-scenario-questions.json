@@ -1,0 +1,114 @@
+{
+  "activity_1": [
+    {
+      "question": "An employee asks a free public AI chatbot (not on the approved list) to draft a routine internal email. The employee reasons: 'It contains no secrets, just wording.' What is the correct assessment?",
+      "options": [
+        "Acceptable, because no confidential data was included.",
+        "Not acceptable — using an unapproved AI tool for work is shadow AI, regardless of the content.",
+        "Acceptable, as long as the chat is deleted afterwards.",
+        "Acceptable, because the email topic is routine."
+      ],
+      "correct": 1,
+      "explanation": "Approval is about the tool and channel used for work, not only about data sensitivity. An unapproved tool used for a work task is shadow AI even when the content seems harmless. Why the other options tempt: A) 'No secrets' feels like the risk is zero, but the work itself was done outside approved systems. C) Deleting the chat feels like cleanup, but the use already happened outside approved tools. D) Routine work lowers perceived risk, but approval rules do not have a routine-task exception."
+    },
+    {
+      "question": "An employee uses approved Microsoft Copilot through the Company work account, but pastes a full tender-pricing spreadsheet into it to summarize the numbers for a meeting. The employee argues: 'Copilot is approved, so anything I do in it is fine.' What is correct?",
+      "options": [
+        "Correct — approval of the tool covers all data entered into it.",
+        "Correct, provided the summary is deleted after the meeting.",
+        "Correct, provided only the summary (not the spreadsheet) is shared further.",
+        "Incorrect — approval covers only authorized data and tasks; sensitive pricing must not be pasted in."
+      ],
+      "correct": 3,
+      "explanation": "An approved tool is approved for specific data and tasks, not as a blanket permission. Sensitive pricing belongs in authorized work systems, with generic prompts used for the AI tool instead. Why the other options tempt: A) Approval of the service is mistaken for approval of every possible use. B) Deleting afterwards feels like it undoes the exposure. C) Sharing only the summary feels safe, but the pricing was already disclosed to the tool."
+    },
+    {
+      "question": "To prepare for a meeting, an employee screenshots an internal org chart showing names, projects, and reporting lines, then uploads the screenshot to a public AI tool and asks it to explain 'who is responsible for what.' Which statement is correct?",
+      "options": [
+        "The screenshot can expose sensitive information even though no text was typed into the tool.",
+        "It is safe, because images cannot contain sensitive information.",
+        "It is safe, because the employee did not copy any text.",
+        "It is safe, because only part of the chart was uploaded."
+      ],
+      "correct": 0,
+      "explanation": "A prompt, an upload, and a screenshot can each expose sensitive information. Names, projects, and reporting lines in an image are disclosures just like typed text. Why the other options tempt: B) People think of risk in terms of typed text and forget images carry readable content. C) Not copying text feels like not disclosing anything. D) Uploading only part of a document feels partial enough to be harmless, but even part of the sensitive content is exposed."
+    },
+    {
+      "question": "While summarizing an external vendor page with an AI tool, the tool unexpectedly asks the employee to provide internal bid figures so it can 'benchmark' the vendor. What should the employee do?",
+      "options": [
+        "Provide the exact internal figures so the summary is accurate.",
+        "Provide rounded figures instead of exact ones.",
+        "Withhold the figures, check the summary carefully, and treat the request as a possible prompt-injection attempt.",
+        "Ignore the request and invent plausible figures for the summary."
+      ],
+      "correct": 2,
+      "explanation": "Prompt injection uses hidden instructions in content to misdirect an AI tool. Internal figures must be withheld — rounded figures still disclose internal information — and the summary should be checked. Why the other options tempt: A) Helpfulness and accuracy pressure people to supply what the tool asks for. B) Rounded figures feel anonymized, but they still reveal internal numbers. D) Keeping the workflow moving without sharing real data feels harmless, but fabricated figures corrupt the summary."
+    },
+    {
+      "question": "An employee installs a popular 'AI writing assistant' browser extension. The main AI service the Company uses is approved, and the extension can read everything the employee types into it. Is the employee compliant?",
+      "options": [
+        "Yes — the extension is fine because the main AI service is approved.",
+        "No — the extension is a separate integration that needs its own approval, because it can access prompt text.",
+        "Yes — free extensions are automatically permitted.",
+        "Yes — anything not yet blocked by IT is permitted."
+      ],
+      "correct": 1,
+      "explanation": "Shadow AI covers tools and integrations used without approval. Approval applies to a specific service; a separate extension that can read prompts needs its own approval. Why the other options tempt: A) The approved name of the main service is transferred to anything connected to it. C) Free and popular feels vetted. D) 'Not blocked yet' is mistaken for 'approved.'"
+    },
+    {
+      "question": "A manager forwards a headline stating that a global study found shadow AI in one in five breached organizations. An employee puts in a risk slide: 'Our Company has a 20% chance of a shadow AI breach this year.' What is wrong with the slide?",
+      "options": [
+        "Nothing — the slide correctly applies the study finding to the Company.",
+        "Nothing — global averages always apply directly to each company.",
+        "Only the wording 'this year' is wrong; the 20% figure is ours.",
+        "The finding describes the breached organizations in the study; it is not a prediction or statistic for the Company."
+      ],
+      "correct": 3,
+      "explanation": "The 'one in five' finding describes organizations in that study of breaches. Turning it into the Company's own breach probability misstates the evidence. Why the other options tempt: A) A true-sounding statistic is assumed to be evidence about the Company. B) Averages feel universally transferable. C) Partial correction feels rigorous while keeping the misapplied figure."
+    },
+    {
+      "question": "Yesterday an employee pasted a customer list into a public AI tool. Today the employee realizes this may have been a disclosure but is unsure whether anything actually happened. What is the correct response?",
+      "options": [
+        "Wait until the Company confirms a breach before reporting, to avoid a false alarm.",
+        "Delete the chat and consider the matter resolved.",
+        "Report the suspicion now, giving the tool, account, time, and type of data involved, without resending the material.",
+        "Mention it informally to colleagues who might be affected."
+      ],
+      "correct": 2,
+      "explanation": "Suspected disclosures should be reported on suspicion, without waiting for confirmation, following 'Stop, Report, Explain.' Deleting a chat does not confirm the provider removed the information. Why the other options tempt: A) Certainty feels required before escalating, but suspicion is the reporting trigger. B) Deletion feels like remediation. D) Informal warnings feel responsible, but they do not start the incident process."
+    },
+    {
+      "question": "A public AI tool is blocked on managed laptops, so an employee uses a personal phone and personal account to get AI help with an internal work document, arguing: 'The block only covers Company devices.' What is correct?",
+      "options": [
+        "Still unacceptable — a technical block being incomplete does not make personal-device work use acceptable; use approved tools or escalate the need.",
+        "Acceptable — whatever the block does not cover is permitted.",
+        "Acceptable, provided the document contains no secrets.",
+        "Acceptable, because personal accounts are outside Company policy."
+      ],
+      "correct": 0,
+      "explanation": "A block covers only the devices and networks it is set up to cover, but that gap does not grant permission. Work must use approved tools and accounts, or the access need should be escalated through proper channels. Why the other options tempt: B) A real technical limitation is rationalized as a loophole. C) 'No secrets' lowers perceived risk but does not create approval. D) Personal ownership is mistaken for being outside policy when the work itself is Company work."
+    },
+    {
+      "question": "An employee misuses an AI tool with Company information. The employee argues: 'PKCERT guidance is only guidance, so nothing can happen to me.' What is the correct position?",
+      "options": [
+        "Correct — PKCERT guidance is voluntary, so there are no consequences.",
+        "Incorrect — PKCERT guidance is separate from Company policy; the policy notice says violations may result in disciplinary action by the Company.",
+        "Correct — only PKCERT can impose disciplinary action.",
+        "Incorrect — violations automatically result in dismissal in every case."
+      ],
+      "correct": 1,
+      "explanation": "PKCERT calls for qualified human review of critical AI outputs, but disciplinary authority sits with the Company: its policy notice says violations may result in disciplinary action. 'May' is discretionary, not automatic, and not PKCERT's decision. Why the other options tempt: A) Guidance from an external body is confused with the Company's own policy. C) The guidance issuer is assumed to also enforce penalties. D) 'May result in disciplinary action' is overread as a guaranteed maximum outcome."
+    },
+    {
+      "question": "A safeguards pilot is run with dummy data. One restricted test file is correctly blocked. A manager declares the safeguards 'proven ready' for wider rollout. What is correct?",
+      "options": [
+        "Correct — one successful block proves the safeguards work.",
+        "Correct — dummy-data testing always proves production readiness.",
+        "Incorrect — one blocked file proves only one safeguard; readiness also needs approved-use checks and the ability to investigate.",
+        "Incorrect — pilots with dummy data can never show anything useful."
+      ],
+      "correct": 2,
+      "explanation": "The recommended safeguards are recommendations, not confirmation that controls are already deployed. A pilot should show what works, what is blocked, and what can be investigated; a single blocked file proves only that one safeguard. Why the other options tempt: A) A visible success is overgeneralized into full readiness. B) A completed pilot is treated as a readiness certificate. D) Rejecting pilots entirely overcorrects: dummy-data pilots are useful, just not sufficient on one test."
+    }
+  ]
+}
