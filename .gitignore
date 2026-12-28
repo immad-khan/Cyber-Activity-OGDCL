@@ -4,3 +4,4 @@ package-lock.json
 .env.local
 *.log
 public/google-auth.js
+backups/
