@@ -200,6 +200,33 @@
     };
   }
 
+  /*
+   * Self-paced "Next" control shown after answering a question. Replaces
+   * fixed auto-advance timers: the learner reads the explanation (and, on a
+   * wrong answer, which option was correct) for as long as needed, then
+   * clicks to move on. Double-click safe: first click disables the button.
+   */
+  function createQuizNextButton({ isLast = false, onAdvance } = {}) {
+    if (typeof document === 'undefined') return null;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'quiz-next-button';
+    button.textContent = isLast ? 'See Results →' : 'Next Question →';
+    button.style.cssText =
+      'display:block;margin:22px auto 0;padding:14px 30px;font-size:1.05rem;font-weight:700;' +
+      'color:#06202b;background:linear-gradient(135deg,#4ecdc4,#00b4d8);border:none;' +
+      'border-radius:999px;cursor:pointer;box-shadow:0 6px 18px rgba(0,180,216,0.35);';
+    button.addEventListener('mouseenter', () => { button.style.opacity = '0.9'; });
+    button.addEventListener('mouseleave', () => { button.style.opacity = '1'; });
+    button.addEventListener('click', () => {
+      if (button.disabled) return;
+      button.disabled = true;
+      button.style.opacity = '0.6';
+      if (typeof onAdvance === 'function') onAdvance();
+    });
+    return button;
+  }
+
   function getElement(id) {
     return typeof document === 'undefined' ? null : document.getElementById(id);
   }
@@ -506,6 +533,7 @@
     getScorePercentage,
     selectQuizQuestions,
     createQuizManager,
+    createQuizNextButton,
     updateScoreVisual,
     updateProgressBar,
     animateScoreIncrease,

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-function loadSharedActivity() {
+function loadSharedActivity(fakeDocument) {
   const storage = new Map();
   const window = {
     sessionStorage: {
@@ -11,7 +11,7 @@ function loadSharedActivity() {
       setItem: (key, value) => storage.set(key, String(value)),
     },
   };
-  const context = vm.createContext({ window });
+  const context = vm.createContext(fakeDocument ? { window, document: fakeDocument } : { window });
   vm.runInContext(fs.readFileSync(new URL('../public/activity-common.js', import.meta.url), 'utf8'), context);
   return { api: window.CyberActivity, storage };
 }
@@ -88,6 +88,45 @@ test('quiz manager keeps the active attempt stable and randomizes the next retak
   const second = manager.nextAttempt();
   assert.equal(second.length, 5);
   assert.notEqual(signature(second), firstSignature);
+});
+
+test('quiz next button is self-paced, labelled for the last question, and click-safe', () => {
+  const fakeButton = {
+    style: {},
+    disabled: false,
+    textContent: '',
+    className: '',
+    type: '',
+    listeners: {},
+    addEventListener(type, handler) { this.listeners[type] = handler; },
+  };
+  const fakeDocument = {
+    createElement(tag) {
+      assert.equal(tag, 'button');
+      return fakeButton;
+    },
+    // Minimal surface so activity-common.js browser init stays quiet under test.
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    readyState: 'complete',
+    addEventListener: () => {},
+  };
+  const { api } = loadSharedActivity(fakeDocument);
+
+  let advances = 0;
+  const nextButton = api.createQuizNextButton({ onAdvance: () => { advances += 1; } });
+  assert.equal(nextButton, fakeButton);
+  assert.equal(fakeButton.textContent, 'Next Question →');
+  fakeButton.listeners.click();
+  fakeButton.listeners.click();
+  assert.equal(advances, 1, 'double-click must advance only once');
+  assert.equal(fakeButton.disabled, true);
+
+  api.createQuizNextButton({ isLast: true, onAdvance: () => {} });
+  assert.equal(fakeButton.textContent, 'See Results →');
+
+  const { api: apiWithoutDocument } = loadSharedActivity();
+  assert.equal(apiWithoutDocument.createQuizNextButton({ onAdvance: () => {} }), null);
 });
 
 test('invalid or insufficient pools cannot produce a partial participant attempt', () => {
