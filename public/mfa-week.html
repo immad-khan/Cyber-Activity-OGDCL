@@ -16,7 +16,7 @@
     
     <!-- Certificate helper (jsPDF & assets lazy-loaded on demand) -->
     <script src="certificate.js?v=20261226_lazy" defer></script>
-    <script src="activity-common.js?v=1"></script>
+    <script src="activity-common.js?v=2"></script>
     <script src="activity-lock.js?v=activity-banner-6" defer></script>
     
     <style>
@@ -1178,19 +1178,55 @@ function updateScore(points, options = {}) {
                 });
             }
             
-            // Self-paced: let the learner finish reading, then click to move on.
-            const isLastQuestion = totalQuestions >= quizQuestions.length;
-            resultDiv.appendChild(window.CyberActivity.createQuizNextButton({
-                isLast: isLastQuestion,
-                onAdvance: () => {
-                    if (isLastQuestion) {
+            if (isCorrect) {
+                // Correct answer: keep the original timed flow.
+                if (totalQuestions >= quizQuestions.length) {
+                    setTimeout(() => {
                         showQuizCompletion();
-                    } else {
-                        currentQuizIndex++;
-                        showNewQuizQuestion();
-                    }
+                    }, 3000);
+                } else {
+                    currentQuizIndex++;
+                    setTimeout(showNewQuizQuestion, 4000);
                 }
-            }));
+                return;
+            }
+            // Wrong answer: self-paced - read the correct option + explanation, then click Next.
+            const isLastQuestion = totalQuestions >= quizQuestions.length;
+            const sharedNextButton = (window.CyberActivity && typeof window.CyberActivity.createQuizNextButton === 'function')
+                ? window.CyberActivity.createQuizNextButton({
+                    isLast: isLastQuestion,
+                    onAdvance: () => {
+                        if (isLastQuestion) {
+                            showQuizCompletion();
+                        } else {
+                            currentQuizIndex++;
+                            showNewQuizQuestion();
+                        }
+                    }
+                })
+                : null;
+            if (sharedNextButton) {
+                resultDiv.appendChild(sharedNextButton);
+                sharedNextButton.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+            // Fallback if a cached older activity-common.js is still loaded.
+            const fallbackNextButton = document.createElement('button');
+            fallbackNextButton.type = 'button';
+            fallbackNextButton.textContent = isLastQuestion ? 'See Results →' : 'Next Question →';
+            fallbackNextButton.style.cssText = 'display:block;margin:22px auto 0;padding:14px 30px;font-size:1.05rem;font-weight:700;color:#06202b;background:linear-gradient(135deg,#4ecdc4,#00b4d8);border:none;border-radius:999px;cursor:pointer;';
+            fallbackNextButton.addEventListener('click', () => {
+                if (fallbackNextButton.disabled) return;
+                fallbackNextButton.disabled = true;
+                if (isLastQuestion) {
+                    showQuizCompletion();
+                } else {
+                    currentQuizIndex++;
+                    showNewQuizQuestion();
+                }
+            });
+            resultDiv.appendChild(fallbackNextButton);
+            fallbackNextButton.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
         // Show New Quiz Question
