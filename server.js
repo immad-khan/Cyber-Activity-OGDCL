@@ -96,6 +96,11 @@ app.use(
       else if (/\.(png|jpe?g|webp|svg|ico|gif)$/i.test(filePath)) {
         res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
       }
+      // 3a. Shared quiz logic: ALWAYS revalidate (small file; stale copies break
+      //     quiz flow when pages update - pages also load it as ?v=N)
+      else if (filePath.endsWith('activity-common.js')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
       // 3. JavaScript & CSS: Cache with stale-while-revalidate (HTML query params ?v=X bust cache on deploy)
       else if (filePath.endsWith('.js') || filePath.endsWith('.css')) {
         res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
